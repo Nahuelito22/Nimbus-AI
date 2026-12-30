@@ -58,15 +58,15 @@ function SatelliteViewer({ coords }) {
 
     return (
         <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 className="text-xl font-semibold text-gray-800">Visor de Imágenes Satelitales</h2>
-                <div className="flex items-center">
+                <div className="flex items-center min-w-0 max-w-full">
                     <label htmlFor="product-selector" className="mr-2 text-sm font-medium text-gray-700">Producto:</label>
                     <select
                         id="product-selector"
                         value={selectedProduct}
                         onChange={(e) => setSelectedProduct(e.target.value)}
-                        className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="min-w-0 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                         disabled={loading}
                     >
                         {SATELLITE_PRODUCTS.map(product => (

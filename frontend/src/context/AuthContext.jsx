@@ -1,50 +1,43 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 import { loginUser as apiLogin, resendVerificationEmail } from '../api/auth'; // Importar la nueva función
 import { jwtDecode } from 'jwt-decode';
 
 // 1. Crear el Contexto
 const AuthContext = createContext();
 
+const NO_SESSION = { token: null, user: null };
+
+const userFromToken = (decodedToken) => ({
+  id: decodedToken.id,
+  name: decodedToken.name,
+  email: decodedToken.sub,
+  role: decodedToken.role
+});
+
+// Se lee antes del primer render: si no, al recargar una ruta protegida la app redirige como si no hubiera sesión.
+const readStoredSession = () => {
+  const storedToken = localStorage.getItem('authToken');
+  if (!storedToken) return NO_SESSION;
+  try {
+    const decodedToken = jwtDecode(storedToken);
+    if (decodedToken.exp >= Date.now() / 1000) {
+      return { token: storedToken, user: userFromToken(decodedToken) };
+    }
+  } catch {
+    // Token ilegible: se descarta igual que uno vencido.
+  }
+  localStorage.removeItem('authToken');
+  return NO_SESSION;
+};
+
 // 2. Crear el Proveedor del Contexto
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('authToken') || null);
+  const [initialSession] = useState(readStoredSession);
+  const [user, setUser] = useState(initialSession.user);
+  const [token, setToken] = useState(initialSession.token);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  // Verificar si hay un token almacenado al cargar la aplicación
-  useEffect(() => {
-    const storedToken = localStorage.getItem('authToken');
-    if (storedToken) {
-      try {
-        const decodedToken = jwtDecode(storedToken);
-        
-        const currentTime = Date.now() / 1000;
-        if (decodedToken.exp < currentTime) {
-          localStorage.removeItem('authToken');
-          setToken(null);
-          setUser(null);
-          setIsAuthenticated(false);
-        } else {
-          setToken(storedToken);
-          // Incluir id, nombre y rol del token
-          setUser({
-            id: decodedToken.id,
-            name: decodedToken.name,
-            email: decodedToken.sub,
-            role: decodedToken.role
-          });
-          setIsAuthenticated(true);
-        }
-      } catch (err) {
-        localStorage.removeItem('authToken');
-        setToken(null);
-        setUser(null);
-        setIsAuthenticated(false);
-      }
-    }
-  }, []);
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialSession.user));
 
   const login = async (credentials) => {
     setLoading(true);
@@ -57,16 +50,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('authToken', access_token);
       setToken(access_token);
       
-      const decodedToken = jwtDecode(access_token);
-      // Incluir id, nombre y rol del token
-      const userData = {
-        id: decodedToken.id,
-        name: decodedToken.name,
-        email: decodedToken.sub,
-        role: decodedToken.role
-      };
-      
-      setUser(userData);
+      setUser(userFromToken(jwtDecode(access_token)));
       setIsAuthenticated(true);
       
     } catch (err) {
