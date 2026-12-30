@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 from flask import Flask, jsonify, request, send_from_directory, send_file
 import io
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from src.services.report_service import generate_report_pdf
 from src.services.tormenta import variables_de_tormenta
 from flask_cors import CORS
@@ -918,6 +918,7 @@ def health_check():
     return jsonify({"status": "healthy", "message": "Nimbus API is running!"})
 
 @app.route('/api/disk-usage', methods=['GET'])
+@admin_required()
 def disk_usage():
     """Endpoint para monitorear el uso de disco de imágenes"""
     try:
@@ -949,17 +950,18 @@ def disk_usage():
                             if newest_file is None or file_time > newest_file['time']:
                                 newest_file = {'name': file, 'time': file_time}
         
+        def archivo(info):
+            return info and {"name": info['name'], "date": datetime.fromtimestamp(info['time'], timezone.utc).isoformat()}
+
         return jsonify({
             "total_size_mb": round(total_size / (1024 * 1024), 2),
             "file_count": file_count,
-            "oldest_file": oldest_file['name'] if oldest_file else None,
-            "newest_file": newest_file['name'] if newest_file else None,
-            "max_age_hours": 24,  # Valor por defecto
-            "max_images_per_config": 4,  # Valor por defecto
-            "cache_duration_minutes": 30  # Valor por defecto
+            "oldest_file": archivo(oldest_file),
+            "newest_file": archivo(newest_file)
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app_logger.error(f"Error en disk_usage: {e}")
+        return jsonify({"error": "No se pudo medir el espacio de las imágenes."}), 500
 
 # --- REGISTRO DE BLUEPRINTS ---
 app.register_blueprint(indice_riesgo_api)

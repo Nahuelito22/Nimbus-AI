@@ -42,8 +42,8 @@ const DiskUsageMonitor = () => {
             try {
                 // Opciones para un formato más legible
                 const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-                return new Date(fileInfo.date).toLocaleDateString('es-ES', options);
-            } catch (e) {
+                return new Date(fileInfo.date).toLocaleDateString('es-AR', options);
+            } catch {
                 return 'Fecha inválida';
             }
         };
