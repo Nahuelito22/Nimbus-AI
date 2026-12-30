@@ -35,7 +35,7 @@ from src.services.news_service import get_news_safe
 from src.services.meteo import get_weather_by_coords, get_clima_by_ip, get_clima_ciudad
 from src.services.orchestration import get_hail_prediction, get_dashboard_weather, get_hail_prediction_with_details
 from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images
-from src.services.email_service import send_verification_email
+from src.services.email_service import estado_del_correo, send_verification_email
 from src.database import db  # Importar db desde nuestro archivo database.py
 from src.services.logger import app_logger
 from src.services.civil_defense_service import get_civil_defense_data
@@ -266,10 +266,14 @@ def register():
         db.session.commit()
 
         # Enviar correo de verificación
-        send_verification_email(new_user.email, new_user.verification_code)
+        correo_enviado = send_verification_email(new_user.email, new_user.verification_code)
 
         # Preparar respuesta segura
-        response_data = {"msg": "Usuario creado exitosamente. Revisa tu correo para verificar tu cuenta."}
+        if correo_enviado:
+            msg = "Usuario creado exitosamente. Revisa tu correo para verificar tu cuenta."
+        else:
+            msg = "Tu cuenta se creó, pero no pudimos enviar el código de verificación."
+        response_data = {"msg": msg, "correo_enviado": correo_enviado}
 
         return jsonify(response_data), 201
     except Exception as e:
@@ -362,7 +366,8 @@ def resend_verification():
         user.verification_code = ''.join(random.choices(string.digits, k=6))
         db.session.commit()
         
-        send_verification_email(user.email, user.verification_code)
+        if not send_verification_email(user.email, user.verification_code):
+            return jsonify({"msg": "No pudimos enviar el código. Intenta de nuevo más tarde."}), 502
 
         return jsonify({"msg": "Se ha enviado un nuevo código de verificación a tu correo."} ), 200
 
@@ -931,6 +936,11 @@ def clima_por_ciudad(city_name):
         return jsonify(result)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+@app.route('/api/health/correo', methods=['GET'])
+def health_correo():
+    """Dice si se pueden enviar los códigos de registro. La consulta revisar-correo.yml."""
+    return jsonify({"correo": estado_del_correo()})
 
 @app.route('/api/health', methods=['GET'])
 def health_check():

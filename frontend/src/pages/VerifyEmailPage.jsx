@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { resendVerificationEmail } from "../api/auth";
 
 function VerifyEmailPage() {
   const [code, setCode] = useState("");
@@ -8,6 +9,8 @@ function VerifyEmailPage() {
   const [success, setSuccess] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
+  const [emailFailed, setEmailFailed] = useState(Boolean(location.state?.emailFailed));
+  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     // 1) Email enviado desde RegisterPage → location.state.email
@@ -21,6 +24,25 @@ function VerifyEmailPage() {
     const emailParam = params.get("email");
     if (emailParam) setEmail(emailParam);
   }, [location]);
+
+  const handleResend = async () => {
+    setError("");
+    setSuccess("");
+    if (!email) {
+      setError("Escribe tu email para recibir otro código.");
+      return;
+    }
+    setResending(true);
+    try {
+      const data = await resendVerificationEmail(email);
+      setEmailFailed(false);
+      setSuccess(data.msg);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -61,9 +83,15 @@ function VerifyEmailPage() {
         <h2 className="text-2xl font-bold text-center text-gray-800">
           Verificar tu cuenta
         </h2>
-        <p className="text-center text-gray-600">
-          Hemos enviado un código de 6 dígitos a tu correo electrónico.
-        </p>
+        {emailFailed ? (
+          <p role="alert" className="p-3 rounded-md border border-amber-300 bg-amber-50 text-amber-900 text-sm">
+            Tu cuenta se creó, pero no pudimos enviarte el código. Pide otro con el botón de abajo; si vuelve a fallar, intenta más tarde.
+          </p>
+        ) : (
+          <p className="text-center text-gray-600">
+            Escribe el código de 6 dígitos que enviamos a tu correo electrónico. Si no lo ves, revisa el correo no deseado.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
@@ -109,6 +137,15 @@ function VerifyEmailPage() {
             </button>
           </div>
         </form>
+
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={resending}
+          className="w-full text-sm font-medium text-indigo-600 hover:underline disabled:text-gray-500"
+        >
+          {resending ? "Enviando..." : "Enviar otro código"}
+        </button>
       </div>
     </div>
   );
