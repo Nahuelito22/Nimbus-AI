@@ -57,13 +57,13 @@ def send_verification_email(user_email, verification_code):
     <div style="font-family: Arial, sans-serif; line-height: 1.6; text-align: center; color: #333;">
         <div style="max-width: 600px; margin: 20px auto; border: 1px solid #ddd; border-radius: 10px; padding: 20px;">
             <h2 style="color: #0056b3;">Verificación de Cuenta en Nimbus AI</h2>
-            <p>¡Gracias por registrarte! Usa el siguiente código para activar tu cuenta:</p>
+            <p>¡Gracias por registrarte! Usá el siguiente código para activar tu cuenta:</p>
             <div style="background-color: #f2f2f2; border-radius: 5px; padding: 15px; margin: 20px 0;">
                 <p style="font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #0056b3; margin: 0;">
                     {verification_code}
                 </p>
             </div>
-            <p>Si no solicitaste este registro, puedes ignorar este correo de forma segura.</p>
+            <p>Si no solicitaste este registro, podés ignorar este correo de forma segura.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="font-size: 12px; color: #888;">&copy; Nimbus AI - Todos los derechos reservados</p>
         </div>

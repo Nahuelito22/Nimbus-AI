@@ -5,7 +5,7 @@ import RiskIndexPanel from '../components/dashboard/RiskIndexPanel';
 
 function DashboardPage() {
   return (
-    <div className="p-4 sm:p-6 bg-gray-50 text-gray-900">
+    <div className="p-4 sm:p-6 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
       <RiskIndexPanel />
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

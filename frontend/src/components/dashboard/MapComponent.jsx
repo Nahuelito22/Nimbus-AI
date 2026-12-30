@@ -18,7 +18,7 @@ function FitToContainer() {
 }
 
 const MapComponent = ({ coords, onMapClick }) => (
-  <section className="bg-white text-gray-900 p-4 sm:p-6 rounded-lg shadow-md flex flex-col">
+  <section className="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 p-4 sm:p-6 rounded-lg shadow-md flex flex-col">
     <h2 className="text-xl font-bold mb-4">Punto de consulta</h2>
     <div className="h-80 lg:h-auto lg:min-h-[32rem] lg:flex-1 rounded-lg overflow-hidden relative z-0">
       <MapContainer center={[coords.lat, coords.lon]} zoom={8} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>

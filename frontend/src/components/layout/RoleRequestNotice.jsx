@@ -7,9 +7,9 @@ const RoleRequestNotice = () => {
   if (!user?.requestedRole) return null;
 
   return (
-    <aside aria-label="Solicitud de perfil" className="bg-amber-50 border-b border-amber-300 text-amber-950 px-4 sm:px-6 py-3 text-sm">
+    <aside aria-label="Solicitud de perfil" className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100 px-4 sm:px-6 py-3 text-sm">
       <strong>Tu solicitud de perfil {ROLE_LABELS[user.requestedRole] ?? user.requestedRole} está en revisión.</strong>{' '}
-      Mientras tanto puedes usar Nimbus como usuario. Para ver si ya se aprobó, cierra la sesión y vuelve a entrar.
+      Mientras tanto podés usar Nimbus como usuario. Para ver si ya se aprobó, cerrá la sesión y volvé a entrar.
     </aside>
   );
 };

@@ -50,6 +50,9 @@ venv/Scripts/python.exe tools/build_landing_assets.py
 # Archivos de la página /datos (frontend/public/dataset) desde el dataset corregido
 venv/Scripts/python.exe tools/build_datos_abiertos.py
 
+# Contorno y ciudades sobre la imagen satelital (rehacer si cambia el recorte de goes_service.py)
+venv/Scripts/python.exe tools/build_contorno_satelite.py
+
 # Entorno NASA (Space Apps)
 pip install -r requirements-hackathon.txt && python tools/check_earthdata.py
 ```

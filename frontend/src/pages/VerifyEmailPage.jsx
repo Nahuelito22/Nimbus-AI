@@ -29,7 +29,7 @@ function VerifyEmailPage() {
     setError("");
     setSuccess("");
     if (!email) {
-      setError("Escribe tu email para recibir otro código.");
+      setError("Escribí tu email para recibir otro código.");
       return;
     }
     setResending(true);
@@ -50,7 +50,7 @@ function VerifyEmailPage() {
     setSuccess("");
 
     if (!email || !code) {
-      setError("Por favor, introduce tu email y el código de verificación.");
+      setError("Escribí tu email y el código de verificación.");
       return;
     }
 
@@ -70,32 +70,32 @@ function VerifyEmailPage() {
         setSuccess("¡Verificación exitosa! Redirigiendo al inicio de sesión...");
         setTimeout(() => navigate("/login"), 2000);
       } else {
-        setError(data.msg || "Error en la verificación. Inténtalo de nuevo.");
+        setError(data.msg || "Error en la verificación. Probá de nuevo.");
       }
     } catch (err) {
-      setError("No se pudo conectar al servidor. Inténtalo más tarde.");
+      setError("No se pudo conectar al servidor. Probá más tarde.");
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 text-gray-800">
-      <div className="w-full max-w-md p-8 space-y-6 bg-white text-gray-800 rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-center text-gray-800">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+      <div className="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 rounded-lg shadow-md">
+        <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-gray-100">
           Verificar tu cuenta
         </h2>
         {emailFailed ? (
-          <p role="alert" className="p-3 rounded-md border border-amber-300 bg-amber-50 text-amber-900 text-sm">
-            Tu cuenta se creó, pero no pudimos enviarte el código. Pide otro con el botón de abajo; si vuelve a fallar, intenta más tarde.
+          <p role="alert" className="p-3 rounded-md border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-100 text-sm">
+            Tu cuenta se creó, pero no pudimos enviarte el código. Pedí otro con el botón de abajo; si vuelve a fallar, probá más tarde.
           </p>
         ) : (
-          <p className="text-center text-gray-600">
-            Escribe el código de 6 dígitos que enviamos a tu correo electrónico. Si no lo ves, revisa el correo no deseado.
+          <p className="text-center text-gray-600 dark:text-gray-300">
+            Escribí el código de 6 dígitos que enviamos a tu correo electrónico. Si no lo ves, revisá el correo no deseado.
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-200">
               Email
             </label>
             <input
@@ -104,13 +104,13 @@ function VerifyEmailPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full px-3 py-2 mt-1 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               placeholder="tu@email.com"
             />
           </div>
 
           <div>
-            <label htmlFor="code" className="text-sm font-medium text-gray-700">
+            <label htmlFor="code" className="text-sm font-medium text-gray-700 dark:text-gray-200">
               Código de Verificación
             </label>
             <input
@@ -120,13 +120,13 @@ function VerifyEmailPage() {
               onChange={(e) => setCode(e.target.value)}
               required
               maxLength="6"
-              className="w-full px-3 py-2 mt-1 text-center tracking-[1em] border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full px-3 py-2 mt-1 text-center tracking-[1em] border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               placeholder="______"
             />
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          {success && <p className="text-sm text-green-600">{success}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+          {success && <p className="text-sm text-green-600 dark:text-green-400">{success}</p>}
 
           <div>
             <button
@@ -142,7 +142,7 @@ function VerifyEmailPage() {
           type="button"
           onClick={handleResend}
           disabled={resending}
-          className="w-full text-sm font-medium text-indigo-600 hover:underline disabled:text-gray-500"
+          className="w-full text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline disabled:text-gray-500 dark:disabled:text-gray-400"
         >
           {resending ? "Enviando..." : "Enviar otro código"}
         </button>

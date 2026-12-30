@@ -38,7 +38,7 @@ def test_suspender_corta_la_sesion_abierta(client, crear_cuenta):
     db.session.commit()
     r = _pedir(client, token)
     assert r.status_code == 401
-    assert "Vuelve a iniciar sesión" in r.json["msg"]
+    assert "Volvé a iniciar sesión" in r.json["msg"]
 
 
 def test_cambiar_el_rol_corta_la_sesion_abierta(client, crear_cuenta):

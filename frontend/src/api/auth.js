@@ -24,7 +24,7 @@ export const loginUser = async (credentials) => {
     return data;
   } catch (error) {
     if (error.message === "Failed to fetch") {
-      throw new Error("No se pudo conectar con el servidor. Verifica tu conexión.");
+      throw new Error("No se pudo conectar con el servidor. Verificá tu conexión.");
     }
     throw error;
   }
@@ -45,9 +45,9 @@ export const registerUser = async (userData) => {
     if (!response.ok) {
       // Manejar diferentes tipos de errores
       if (response.status === 400 && data.msg.includes('ya está registrado')) {
-        throw new Error('El email ya está registrado. Por favor, inicia sesión o usa otro email.');
+        throw new Error('El email ya está registrado. Iniciá sesión o usá otro email.');
       } else if (response.status === 400 && data.msg.includes('requeridos')) {
-        throw new Error('Por favor, completa todos los campos requeridos.');
+        throw new Error('Completá todos los campos requeridos.');
       } else {
         throw new Error(data.msg || 'Error al registrar el usuario.');
       }
@@ -57,7 +57,7 @@ export const registerUser = async (userData) => {
   } catch (error) {
     // Si el error es de red o el servidor no responde
     if (error.message === 'Failed to fetch') {
-      throw new Error('No se pudo conectar con el servidor. Por favor, verifica tu conexión.');
+      throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
     }
     // Re-lanzar otros errores
     throw error;
