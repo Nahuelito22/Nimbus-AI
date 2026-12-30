@@ -39,7 +39,7 @@ function MeteorologistDashboard() {
 
     return (
         <div className="p-6 bg-gray-50 text-gray-800 min-h-screen">
-            <h1 className="text-3xl font-bold mb-8 text-gray-800">Dashboard del Meteorólogo</h1>
+            <h1 className="text-3xl font-bold mb-8 text-gray-800">Meteorología</h1>
             
             {/* 2. Nueva estructura de layout con dos filas */}
             <div className="space-y-8">

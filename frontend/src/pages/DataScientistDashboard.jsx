@@ -29,7 +29,7 @@ function DataScientistDashboard() {
         setDateRange({ startDate: filtersRes.dateRange.min, endDate: filtersRes.dateRange.max });
       })
       .catch(err => {
-        setError("No se pudo cargar la configuración inicial del dashboard.");
+        setError("No se pudo cargar la configuración inicial.");
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -61,12 +61,12 @@ function DataScientistDashboard() {
   };
 
   if (isLoading) {
-    return <div className="p-4 text-center">Cargando dashboard...</div>;
+    return <div className="p-4 text-center">Cargando datos...</div>;
   }
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Dashboard del Científico de Datos</h1>
+      <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Datos</h1>
       
       {error && <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4">Error: {error}</div>}
 

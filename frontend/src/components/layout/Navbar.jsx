@@ -1,25 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import ThemeToggleButton from './ThemeToggleButton';
+import { toolsFor } from '../../utils/roles';
 
 
 function Navbar() {
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [superadminMenuOpen, setSuperadminMenuOpen] = useState(false);
-
-  const superadminMenuRef = useRef(null);
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (superadminMenuRef.current && !superadminMenuRef.current.contains(event.target)) {
-        setSuperadminMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [superadminMenuRef]);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
@@ -31,43 +19,14 @@ function Navbar() {
       <>
         {user ? (
           <>
-            <span className={`text-sm ${isMobile ? 'text-gray-800 px-3 py-2' : 'text-white'}`}>Hola, {user.name || user.email}</span>
+            <span className={`text-sm ${isMobile ? 'block text-gray-800 dark:text-gray-200 px-3 py-2' : 'text-white inline-block max-w-[12rem] truncate'}`}>Hola, {user.name || user.email}</span>
             
-            {/* El superadmin no necesita un enlace a Dashboard, usa el menú Supervisar */}
-            {user.role !== 'superadmin' && (
-              <NavLink to={user.role === 'admin' ? '/dashboard' : '/'} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
-                Dashboard
+            {[{ path: '/dashboard', label: 'Tablero' }, ...toolsFor(user)].map(({ path, label }) => (
+              <NavLink key={path} to={path} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
+                {label}
               </NavLink>
-            )}
-            
-            {['admin', 'superadmin'].includes(user.role) && (
-              <NavLink to="/admin" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
-                Panel Admin
-              </NavLink>
-            )}
+            ))}
 
-            {['cientifico_datos', 'meteorologo'].includes(user.role) && (
-              <NavLink to={user.role === 'cientifico_datos' ? '/data-scientist-dashboard' : '/meteorologist-dashboard'} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
-                Mi Dashboard
-              </NavLink>
-            )}
-
-            {user.role === 'superadmin' && (
-              <div className="relative" ref={superadminMenuRef}>
-                <button onClick={() => setSuperadminMenuOpen(!superadminMenuOpen)} className={`${linkClass} ${isMobile ? 'w-full text-left' : 'text-yellow-300'}`}>
-                  Supervisar
-                </button>
-                {superadminMenuOpen && (
-                  <div className={`${isMobile ? 'pl-4' : 'absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-20'}`}>
-                    <Link to="/dashboard" onClick={isMobile ? closeMobileMenu : undefined} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Ver como Usuario</Link>
-                    <Link to="/meteorologist-dashboard" onClick={isMobile ? closeMobileMenu : undefined} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Ver como Meteorólogo</Link>
-                    <Link to="/civil-defense-dashboard" onClick={isMobile ? closeMobileMenu : undefined} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Ver como Defensa Civil</Link>
-                    <Link to="/data-scientist-dashboard" onClick={isMobile ? closeMobileMenu : undefined} className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">Ver como Científico</Link>
-                  </div>
-                )}
-              </div>
-            )}
-            
             <button onClick={() => { logout(); closeMobileMenu(); }} className={`px-3 py-1 rounded ${isMobile ? 'w-full text-left text-white bg-red-500' : 'bg-red-600 hover:bg-red-700'}`}>Salir</button>
           </>
         ) : (
@@ -89,14 +48,14 @@ function Navbar() {
           <span className="text-lg font-semibold tracking-tight">Nimbus</span>
         </Link>
         <div className="flex items-center">
-            <nav className="hidden md:flex items-center space-x-4">
+            <nav className="hidden lg:flex items-center space-x-4">
               {renderLinks()}
             </nav>
             <div className="ml-4">
                 <ThemeToggleButton />
             </div>
-            <div className="md:hidden ml-2">
-              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle menu">
+            <div className="lg:hidden ml-2">
+              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenuOpen} className="p-2 -mr-2">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}></path>
                 </svg>
@@ -105,7 +64,7 @@ function Navbar() {
         </div>
       </div>
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
+        <div className="lg:hidden bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {renderLinks(true)}
           </div>
