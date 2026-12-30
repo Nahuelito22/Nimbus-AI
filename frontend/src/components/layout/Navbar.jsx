@@ -19,13 +19,15 @@ function Navbar() {
       <>
         {user ? (
           <>
-            <span className={`text-sm ${isMobile ? 'block text-gray-800 dark:text-gray-200 px-3 py-2' : 'text-white inline-block max-w-[12rem] truncate'}`}>Hola, {user.name || user.email}</span>
-            
             {[{ path: '/dashboard', label: 'Tablero' }, { path: '/datos', label: 'Datos' }, ...toolsFor(user)].map(({ path, label }) => (
               <NavLink key={path} to={path} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
                 {label}
               </NavLink>
             ))}
+
+            <NavLink to="/cuenta" onClick={isMobile ? closeMobileMenu : undefined} title="Mi cuenta" className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''} ${isMobile ? '' : 'max-w-[12rem] truncate'}`}>
+              {isMobile ? 'Mi cuenta' : (user.name || 'Mi cuenta')}
+            </NavLink>
 
             <button onClick={() => { logout(); closeMobileMenu(); }} className={`px-3 py-1 rounded ${isMobile ? 'w-full text-left text-white bg-red-500' : 'bg-red-600 hover:bg-red-700'}`}>Salir</button>
           </>

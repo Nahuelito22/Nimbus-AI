@@ -40,20 +40,21 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialSession.user));
 
+  // Guarda una sesión nueva: al entrar, o cuando cambian el nombre o la contraseña
+  const applyToken = (newToken) => {
+    localStorage.setItem('authToken', newToken);
+    setToken(newToken);
+    setUser(userFromToken(jwtDecode(newToken)));
+    setIsAuthenticated(true);
+  };
+
   const login = async (credentials) => {
     setLoading(true);
     setError(null);
     
     try {
       const data = await apiLogin(credentials);
-      const { access_token } = data;
-      
-      localStorage.setItem('authToken', access_token);
-      setToken(access_token);
-      
-      setUser(userFromToken(jwtDecode(access_token)));
-      setIsAuthenticated(true);
-      
+      applyToken(data.access_token);
     } catch (err) {
       // Comprobar si el error es por cuenta no verificada
       if (err.response && err.response.error === 'ACCOUNT_NOT_VERIFIED') {
@@ -86,6 +87,7 @@ export const AuthProvider = ({ children }) => {
     error,
     loading,
     login,
+    applyToken,
     logout,
     resendVerificationEmail // Exponer la nueva función
   };

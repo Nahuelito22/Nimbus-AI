@@ -43,7 +43,7 @@ function PrivacyPage() {
         <p>La comunicación entre su navegador y nuestros servidores usa conexiones seguras (HTTPS). Tomamos medidas razonables para proteger sus datos, pero ningún sistema es completamente seguro.</p>
 
         <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">6. Sus derechos y contacto</h2>
-        <p>Puede pedirnos acceder a sus datos, corregirlos o eliminar su cuenta. Conservamos los datos de la cuenta hasta que pida eliminarla. La eliminación no es automática: escríbanos desde el correo de su cuenta y la hacemos a mano.</p>
+        <p>En “Mi cuenta” puede ver sus datos, cambiar su nombre y su contraseña, y borrar la cuenta. El borrado es inmediato y no se puede deshacer. Los registros técnicos y Brevo pueden conservar su correo electrónico un tiempo más. Para corregir otro dato o hacer una consulta, escríbanos.</p>
         <p>Email de contacto: <strong>matiasghilardisalinas@gmail.com</strong></p>
       </div>
     </div>
