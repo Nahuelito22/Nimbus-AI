@@ -27,3 +27,7 @@ Los cuatro del notebook 15, sin cambios: principal, vara (lluvia pronosticada so
 - Secundarias: diferencias contra el piso y el techo, AP, y alertas y precisión al detectar el 70 % de los casos.
 
 El resultado se publica salga como salga.
+
+## Notas posteriores
+
+- **31/12/2026, resultado.** No confirmado: +0,018 [−0,028, +0,064] contra la lluvia pronosticada sola. Detalle y límites en `notebooks/16_pronostico_2025_2026.ipynb`.
