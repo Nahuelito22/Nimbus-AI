@@ -8,6 +8,7 @@ import LandingPage from '../pages/LandingPage';
 const DashboardPage = lazy(() => import('../pages/DashboardPage'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/RegisterPage'));
+const AccountPage = lazy(() => import('../pages/AccountPage'));
 const AdminPage = lazy(() => import('../pages/AdminPage'));
 const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'));
@@ -31,6 +32,7 @@ const TITLES = {
   '/admin': 'Administración',
   '/meteorologist-dashboard': 'Meteorología',
   '/dashboard': 'Tablero',
+  '/cuenta': 'Mi cuenta',
 };
 
 function AppRoutes() {
@@ -70,6 +72,7 @@ function AppRoutes() {
       <Route path="/contacto" element={<ContactPage />} />
 
       {/* Rutas protegidas por rol */}
+      <Route path="/cuenta" element={user ? <AccountPage /> : <Navigate to="/login" replace />} />
       {toolRoute('/admin', <AdminPage />)}
       {toolRoute('/meteorologist-dashboard', <MeteorologistDashboard />)}
       <Route
