@@ -16,6 +16,7 @@ El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y 
 ## Datos
 
 - `data/processed/dataset_final_enriquecido.csv`: 37.399 días-estación, 5 estaciones NOAA, 2000–2024; 95 filas con granizo (86 fechas). Las etiquetas salen de noticias y TuTiempo, así que un día sin reporte **no** es un día sin granizo.
+- `data/processed/dataset_final_corregido.csv.gz`: **usar este para modelar**. Corrige 21 etiquetas mal cargadas del anterior (detalle y fuentes en `data/raw/correcciones_etiquetas.csv`, se genera con `tools/corregir_etiquetas.py`). Excluir siempre las filas con `etiqueta_dudosa == 1`. V3 y la landing usan las etiquetas originales.
 - `data/processed/era5_tormenta_diario.csv.gz`: CAPE, cortante, isoterma 0 °C, etc. por día y estación, 2000–06/2026. Se genera con `tools/descargar_era5.py` (entorno aparte, `requirements-era5.txt`).
 - La prueba 2021–2024 ya se usó en el notebook 12: comparar modelos solo en la validación temporal 2012–2020.
 - `data/processed/modelo_multimodal/sets_finales/`: train/test en `.npy` y `scaler.pkl` de V3.
