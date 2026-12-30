@@ -97,6 +97,17 @@ def get_cache_key(band, palette, user_lat=None, user_lon=None, show_marker=False
 
     return f"{band}_{palette}_{time_str}{marker_suffix}"
 
+def discard_located_images(*paths):
+    """Borra las imágenes que llevan la ubicación de una persona: no se guardan después de enviarlas."""
+    for path in paths:
+        if path and '_marker_' in os.path.basename(path):
+            try:
+                os.remove(path)
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                print(f"WARNING: No se pudo borrar una imagen con ubicación: {type(e).__name__}")
+
 def get_cached_image(cache_key):
     """Busca una imagen en caché válida (imagen + leyenda)."""
     possible_paths = [
@@ -108,7 +119,8 @@ def get_cached_image(cache_key):
     for path_dir in possible_paths:
         if os.path.exists(path_dir):
             for filename in os.listdir(path_dir):
-                if cache_key in filename:
+                # Nombre exacto: una coincidencia parcial devolvía imágenes con la ubicación de otra persona
+                if filename.startswith('latest_band_') and filename.endswith(f'_{cache_key}.png'):
                     image_path = os.path.join(path_dir, filename)
                     try:
                         parts = cache_key.split('_')
