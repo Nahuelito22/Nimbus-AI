@@ -5,6 +5,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* Edge agrega su propio ojito: se oculta para no mostrar dos */
+  .password-input::-ms-reveal,
+  .password-input::-ms-clear {
+    display: none;
+  }
+
   /* Campos, listas y barras de desplazamiento del navegador en tema oscuro */
   .dark {
     color-scheme: dark;

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../api/auth';
 
@@ -112,11 +113,10 @@ function RegisterPage() {
 
           <div className="mb-4">
             <label className="block text-gray-700 dark:text-gray-200 mb-2" htmlFor="password">Contraseña</label>
-            <input
-              type="password"
+            <PasswordInput
+              autoComplete="new-password"
               id="password"
               name="password"
-              className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600"
               value={formData.password}
               onChange={handleChange}
               required
