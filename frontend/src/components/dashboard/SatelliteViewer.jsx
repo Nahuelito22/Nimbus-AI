@@ -57,9 +57,9 @@ function SatelliteViewer({ coords }) {
     };
 
     return (
-        <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
+        <div className="bg-white text-gray-800 p-4 sm:p-6 rounded-lg shadow-md">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
-                <h2 className="text-xl font-semibold text-gray-800">Visor de Imágenes Satelitales</h2>
+                <h2 className="text-xl font-bold">Imagen satelital</h2>
                 <div className="flex items-center min-w-0 max-w-full">
                     <label htmlFor="product-selector" className="mr-2 text-sm font-medium text-gray-700">Producto:</label>
                     <select
@@ -86,7 +86,6 @@ function SatelliteViewer({ coords }) {
                 {error && !loading && (
                     <div className="text-center text-red-600 px-4 z-10">
                         <p className='font-semibold'>{error}</p>
-                        <p className='text-sm text-gray-500 mt-2'>Asegúrate de que el backend esté funcionando, tener rol de meteorólogo y conexión a internet.</p>
                     </div>
                 )}
                 
@@ -97,7 +96,7 @@ function SatelliteViewer({ coords }) {
                         initialPositionX={0}
                         initialPositionY={0}
                     >
-                        {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+                        {({ zoomIn, zoomOut, resetTransform }) => (
                             <React.Fragment>
                                 <TransformComponent
                                     wrapperStyle={{ width: '100%', height: '100%' }}
@@ -108,16 +107,16 @@ function SatelliteViewer({ coords }) {
 
                                 {/* 6. Controles de Zoom y Descarga */}
                                 <div className="absolute top-2 right-2 flex flex-col space-y-2 z-10">
-                                    <button onClick={() => zoomIn()} className="p-2 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
+                                    <button onClick={() => zoomIn()} aria-label="Acercar" className="p-3 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
                                         <FaPlus />
                                     </button>
-                                    <button onClick={() => zoomOut()} className="p-2 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
+                                    <button onClick={() => zoomOut()} aria-label="Alejar" className="p-3 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
                                         <FaMinus />
                                     </button>
-                                    <button onClick={() => resetTransform()} className="p-2 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
+                                    <button onClick={() => resetTransform()} aria-label="Restablecer" className="p-3 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-700 transition-colors">
                                         <FaSyncAlt />
                                     </button>
-                                    <button onClick={handleDownload} className="p-2 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-500 transition-colors mt-4">
+                                    <button onClick={handleDownload} aria-label="Descargar imagen" className="p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-500 transition-colors mt-4">
                                         <FaDownload />
                                     </button>
                                 </div>

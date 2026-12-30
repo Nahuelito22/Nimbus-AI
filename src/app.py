@@ -24,6 +24,7 @@ from flask import Flask, jsonify, request, send_from_directory, send_file
 import io
 from datetime import datetime, timedelta
 from src.services.report_service import generate_report_pdf
+from src.services.tormenta import variables_de_tormenta
 from flask_cors import CORS
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt
@@ -787,7 +788,10 @@ def generate_report():
                     break
         
         # 3. Generar el PDF
-        pdf_bytes = generate_report_pdf(weather_data, image_path)
+        try:
+            pdf_bytes = generate_report_pdf(weather_data, image_path)
+        finally:
+            discard_located_images(image_path)
         
         # 4. Enviar el archivo PDF
         return send_file(
@@ -800,6 +804,20 @@ def generate_report():
     except Exception as e:
         app_logger.error(f"Error al generar el reporte PDF: {str(e)}")
         return jsonify({"error": f"No se pudo generar el reporte: {str(e)}"}), 500
+
+@app.route('/api/meteorologist/storm-variables', methods=['GET'])
+@professional_required()
+def storm_variables():
+    """Pronóstico horario de variables de tormenta para un punto."""
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return jsonify({"error": "Se requieren 'lat' y 'lon' válidos"}), 400
+    try:
+        return jsonify(variables_de_tormenta(lat, lon))
+    except Exception as e:
+        app_logger.error(f"Error en storm_variables: {type(e).__name__}")
+        return jsonify({"error": "El pronóstico no está disponible en este momento."}), 502
 
 @app.route('/api/meteorologist/predict-with-details', methods=['GET'])
 @professional_required()
