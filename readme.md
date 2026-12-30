@@ -12,7 +12,7 @@ app_port: 7860
 ![Versión](https://img.shields.io/badge/modelo-V3.1%20Multimodal-blue)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-**Nimbus AI** es un sistema de alerta temprana de granizo para la región de Mendoza, Argentina, basado en un modelo de machine learning multimodal. Su objetivo es predecir la probabilidad de granizo combinando datos meteorológicos y análisis de imágenes satelitales para la prevención de daños agrícolas y materiales.
+**Nimbus AI** es un prototipo de investigación sobre granizo en la región de Mendoza, Argentina, basado en un modelo de machine learning multimodal. Su objetivo es predecir la probabilidad de granizo combinando datos meteorológicos y análisis de imágenes satelitales para la prevención de daños agrícolas y materiales.
 
 ---
 

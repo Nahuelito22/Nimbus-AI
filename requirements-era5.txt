@@ -1,0 +1,7 @@
+# Solo para tools/descargar_era5.py. Usar un entorno virtual aparte.
+icechunk>=2.6
+zarr>=3.5
+numcodecs[pcodec]
+numpy
+pandas
+rasterio==1.5.2

@@ -22,7 +22,7 @@ const RiskMap = ({ riskZones, onManualZoneDrawn, drawKey }) => {
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-inner">
-      <h2 className="text-2xl font-bold text-gray-800 mb-4">Mapa de Zonas de Riesgo</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-4">Mapa de Zonas Marcadas</h2>
       <div className="h-96 w-full rounded-md" style={{ height: '600px' }}>
         <MapContainer center={mendozaPosition} zoom={9} style={{ height: '100%', width: '100%' }}>
           <TileLayer
@@ -52,7 +52,7 @@ const RiskMap = ({ riskZones, onManualZoneDrawn, drawKey }) => {
               <Polygon key={zone.name + index} pathOptions={{ color: zone.color, fillOpacity: 0.5 }} positions={zone.bounds}>
                 <Tooltip sticky>
                   <strong>{zone.name}</strong><br />
-                  {zone.isManual ? "(Alerta Manual)" : `Probabilidad: ${zone.probability}%`}
+                  (Alerta Manual)
                 </Tooltip>
               </Polygon>
             ))}
@@ -67,7 +67,7 @@ const RiskMap = ({ riskZones, onManualZoneDrawn, drawKey }) => {
                   &times;
                 </button>
                 <p className="text-gray-600 mt-2">
-                  No hay zonas de riesgo activas.<br/>Use las herramientas del mapa para crear una alerta manual.
+                  No hay zonas marcadas.<br/>Use las herramientas del mapa para crear una alerta manual.
                 </p>
             </div>
           )}
