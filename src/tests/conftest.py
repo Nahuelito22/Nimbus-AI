@@ -25,9 +25,9 @@ def crear_cuenta(app):
     from src.models.user import User
     creadas = []
 
-    def crear(role, email=None, password="secreta123"):
+    def crear(role, email=None, password="secreta123", role_status="approved"):
         email = email or f"{role}@example.com"
-        user = User(name="Prueba", email=email, role=role, is_verified=True)
+        user = User(name="Prueba", email=email, role=role, role_status=role_status, is_verified=True)
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
