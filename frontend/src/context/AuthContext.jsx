@@ -11,7 +11,8 @@ const userFromToken = (decodedToken) => ({
   id: decodedToken.id,
   name: decodedToken.name,
   email: decodedToken.sub,
-  role: decodedToken.role
+  role: decodedToken.role,
+  requestedRole: decodedToken.requested_role ?? null
 });
 
 // Se lee antes del primer render: si no, al recargar una ruta protegida la app redirige como si no hubiera sesión.

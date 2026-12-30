@@ -2,6 +2,9 @@ from src.database import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime  # Agregar esta importación
 
+ROLES_PROFESIONALES = ('defensa_civil', 'meteorologo', 'cientifico_datos')
+
+
 class User(db.Model):
     __tablename__ = 'user'  # Forzar el nombre de la tabla
     
@@ -31,6 +34,15 @@ class User(db.Model):
     github_profile = db.Column(db.String(255), nullable=True)
     interest_description = db.Column(db.Text, nullable=True)
     
+    @property
+    def solicitud_pendiente(self):
+        return self.role in ROLES_PROFESIONALES and self.role_status != 'approved'
+
+    @property
+    def rol_efectivo(self):
+        """Rol con el que opera la cuenta: un rol profesional sin aprobar funciona como 'user'."""
+        return 'user' if self.solicitud_pendiente else self.role
+
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
     

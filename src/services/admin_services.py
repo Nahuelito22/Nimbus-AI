@@ -20,10 +20,13 @@ def get_all_users_service():
                 'role_status': user.role_status,  # Añadir el nuevo campo
                 'institution': user.institution,
                 'employee_id': user.employee_id,
+                'institutional_email': user.institutional_email,
                 'license_number': user.license_number,
                 'workplace': user.workplace,
+                'linkedin_profile': user.linkedin_profile,
                 'organization': user.organization,
-                'github_profile': user.github_profile
+                'github_profile': user.github_profile,
+                'interest_description': user.interest_description
             } for user in users
         ]
         app_logger.info(f"{len(users_data)} usuarios recuperados exitosamente.")
@@ -104,7 +107,7 @@ def change_user_role_service(user_id, new_role):
             app_logger.warning(f"Intento de cambiar rol a usuario no encontrado con id: {user_id}")
             return {"success": False, "error": "Usuario no encontrado"}
 
-        if user_to_modify.role == 'admin' and admin_user.role != 'superadmin':
+        if user_to_modify.role in ['admin', 'superadmin'] and admin_user.role != 'superadmin':
             app_logger.warning(f"El admin '{admin_user.email}' intentó modificar al admin '{user_to_modify.email}' sin ser superadmin.")
             return {"success": False, "error": "Los administradores no pueden modificar a otros administradores."}
 
@@ -114,8 +117,8 @@ def change_user_role_service(user_id, new_role):
             return {"success": False, "error": "Rol no válido"}
 
         user_to_modify.role = new_role
-        # Al cambiar de rol, el estado de aprobación del rol vuelve a pendiente
-        user_to_modify.role_status = 'pending' 
+        # El rol lo asigna un administrador: no necesita otra aprobación
+        user_to_modify.role_status = 'approved'
         db.session.commit()
         
         app_logger.info(f"El rol del usuario {user_to_modify.email} (ID: {user_id}) ha sido cambiado a '{new_role}'.")
@@ -138,7 +141,7 @@ def suspend_user_service(user_id):
             app_logger.warning(f"Intento de suspender usuario no encontrado con id: {user_id}")
             return {"success": False, "error": "Usuario no encontrado"}
 
-        if user_to_suspend.role == 'admin' and admin_user.role != 'superadmin':
+        if user_to_suspend.role in ['admin', 'superadmin'] and admin_user.role != 'superadmin':
             app_logger.warning(f"El admin '{admin_user.email}' intentó suspender al admin '{user_to_suspend.email}' sin ser superadmin.")
             return {"success": False, "error": "Los administradores no pueden suspender a otros administradores."}
 
@@ -166,7 +169,7 @@ def unban_user_service(user_id):
             app_logger.warning(f"Intento de anular suspensión a usuario no encontrado con id: {user_id}")
             return {"success": False, "error": "Usuario no encontrado"}
 
-        if user_to_unban.role == 'admin' and admin_user.role != 'superadmin':
+        if user_to_unban.role in ['admin', 'superadmin'] and admin_user.role != 'superadmin':
             app_logger.warning(f"El admin '{admin_user.email}' intentó quitar la suspensión al admin '{user_to_unban.email}' sin ser superadmin.")
             return {"success": False, "error": "Los administradores no pueden modificar a otros administradores."}
 

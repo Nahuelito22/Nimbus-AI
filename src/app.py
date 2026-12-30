@@ -134,7 +134,10 @@ from src.models import User, SystemSetting
 def sesion_ya_no_vale(_header, claims):
     """Corta la sesión si la cuenta se borró, se suspendió o cambió de rol después de iniciarla."""
     user = User.query.filter_by(email=claims["sub"]).first()
-    return user is None or user.is_suspended or user.role != claims.get("role")
+    if user is None or user.is_suspended:
+        return True
+    # Una sesión de usuario común sigue valiendo si después le aprueban un rol: no le da permisos de más
+    return claims.get("role") not in ("user", user.rol_efectivo)
 
 @jwt.revoked_token_loader
 def respuesta_sesion_cortada(_header, _claims):
@@ -313,10 +316,12 @@ def login():
         if user and user.check_password(password):  # Usar el método del modelo
             # Añadir ID y nombre al token para uso en el frontend
             additional_claims = {
-                "role": user.role,
+                "role": user.rol_efectivo,
                 "id": user.id,
                 "name": user.name
             }
+            if user.solicitud_pendiente:
+                additional_claims["requested_role"] = user.role
             if user.role in ("admin", "superadmin"):
                 segundos = app.config["JWT_ACCESS_TOKEN_EXPIRES"]
             else:
