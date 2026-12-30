@@ -1,28 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { getSatelliteImage } from '../../api/satellite';
 
+const BAND = 13; // Infrarroja: la única que entrega el servidor
+
 const RadarSection = () => {
-  const [band, setBand] = useState(13);
   const [palette, setPalette] = useState('inferno');
   const [radarImage, setRadarImage] = useState('');
   const [legendImage, setLegendImage] = useState('');
   const [radarIsLoading, setRadarIsLoading] = useState(false);
   const [radarError, setRadarError] = useState(null);
-  const [isCached, setIsCached] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [showZoomControls, setShowZoomControls] = useState(false);
 
   // Nueva state para marcador y geolocalización
   const [showMarker, setShowMarker] = useState(false);
   const [coords, setCoords] = useState(null);
   const [loadingGeo, setLoadingGeo] = useState(false);
+  const [geoError, setGeoError] = useState(null);
 
   // fetchImage ahora acepta opciones (marker, lat, lon, force)
   const handleFetchRadarImage = async ({ marker = false, lat = null, lon = null, force = false } = {}) => {
     setRadarIsLoading(true);
     setRadarError(null);
     try {
-      const data = await getSatelliteImage(band, palette, {
+      const data = await getSatelliteImage(BAND, palette, {
         showMarker: marker,
         lat,
         lon,
@@ -33,31 +33,26 @@ const RadarSection = () => {
       if (data && data.image) {
         setRadarImage(data.image);
         setLegendImage(data.legend || '');
-        setIsCached(Boolean(data.cached));
         setRadarError(null);
-        console.log('Imagen recibida (data URI)');
-        console.log('¿Usando caché?:', data.cached);
       } else {
-        setRadarError(data.error || 'No se pudo cargar la imagen del radar.');
+        setRadarError(data.error || 'No se pudo cargar la imagen satelital.');
         setRadarImage('');
         setLegendImage('');
-        setIsCached(false);
       }
     } catch (err) {
       setRadarError(err.message || 'Error al obtener la imagen satelital.');
       setRadarImage('');
       setLegendImage('');
-      setIsCached(false);
     } finally {
       setRadarIsLoading(false);
     }
   };
 
-  // Cargar imagen inicial (sin marker)
+  // Carga inicial y cambio de paleta: conserva la ubicación si se está mostrando
   useEffect(() => {
-    handleFetchRadarImage({ marker: false });
+    handleFetchRadarImage({ marker: showMarker, lat: coords?.latitude ?? null, lon: coords?.longitude ?? null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [band, palette]);
+  }, [palette]);
 
   const handleRefresh = () => {
     // respetar si actualmente se muestra el marker: refrescar manteniendo su estado
@@ -74,15 +69,16 @@ const RadarSection = () => {
   };
 
   const handleZoomOut = () => {
-    setZoomLevel(prev => Math.max(prev - 0.25, 0.5));
+    setZoomLevel(prev => Math.max(prev - 0.25, 1));
   };
 
   // Manejo del toggle de ubicación
   const handleToggleMarker = () => {
+    setGeoError(null);
     if (!showMarker) {
       // activar -> pedir geolocalización
       if (!navigator.geolocation) {
-        alert('Geolocalización no soportada por este navegador.');
+        setGeoError('Este navegador no permite obtener la ubicación.');
         return;
       }
       setLoadingGeo(true);
@@ -98,7 +94,7 @@ const RadarSection = () => {
         (err) => {
           console.error('Error geolocalización:', err);
           setLoadingGeo(false);
-          alert('No se pudo obtener la ubicación (permiso denegado o error).');
+          setGeoError('No se pudo obtener tu ubicación. Revisa el permiso del navegador.');
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -138,51 +134,36 @@ const RadarSection = () => {
 
   return (
     <div className="bg-white text-gray-800 p-4 rounded-lg shadow-md">
-      <h2 className="text-xl font-bold mb-4">Radar Satelital GOES-19</h2>
+      <h2 className="text-xl font-bold mb-4">Imagen satelital GOES-19</h2>
+      <p className="-mt-3 mb-4 text-sm text-gray-600">Banda 13, infrarroja: muestra la temperatura de las nubes.</p>
       
-      <div className="flex flex-wrap gap-4 mb-4">
+      <div className="flex flex-wrap items-end gap-3 mb-4">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-gray-700 mb-2 text-sm font-medium">Banda:</label>
-          <select 
-            className="w-full px-3 py-2 border rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
-            value={band}
-            onChange={(e) => setBand(parseInt(e.target.value))}
-          >
-            <option value="13">Banda 13 (Infrarroja)</option>
-          </select>
-        </div>
-        
-        <div className="flex-1 min-w-[200px]">
-          <label className="block text-gray-700 mb-2 text-sm font-medium">Paleta:</label>
-          <select 
+          <label htmlFor="satellite-palette" className="block text-gray-700 mb-2 text-sm font-medium">Colores:</label>
+          <select
+            id="satellite-palette"
             className="w-full px-3 py-2 border rounded-md text-sm focus:ring-blue-500 focus:border-blue-500"
             value={palette}
             onChange={(e) => setPalette(e.target.value)}
           >
-            <option value="inferno">Inferno</option>
-            <option value="gray">Normal (Escala de Grises)</option>
+            <option value="inferno">En color</option>
+            <option value="gray">Escala de grises</option>
           </select>
         </div>
         
-        <div className="flex flex-col gap-2">
-          <button 
+        <div>
+          <button
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md disabled:bg-gray-400"
             onClick={handleRefresh}
             disabled={radarIsLoading}
           >
             {radarIsLoading ? 'Actualizando...' : 'Actualizar'}
           </button>
-          {isCached && (
-            <span className="text-xs text-green-600 text-center">
-              Imagen en caché
-            </span>
-          )}
         </div>
 
-        {/* Nuevo control: mostrar ubicación */}
-        <div className="flex flex-col gap-2">
+        <div>
           <button
-            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md disabled:bg-gray-400"
+            className="border border-gray-400 bg-white text-gray-800 hover:bg-gray-100 px-4 py-2 rounded-md disabled:text-gray-500"
             onClick={handleToggleMarker}
             disabled={radarIsLoading || loadingGeo}
           >
@@ -191,11 +172,10 @@ const RadarSection = () => {
         </div>
       </div>
       
-      <div 
-        className="border rounded-lg overflow-hidden bg-gray-800 flex items-center justify-center min-h-[200px] relative"
-        onMouseEnter={() => setShowZoomControls(true)}
-        onMouseLeave={() => setShowZoomControls(false)}
-      >
+      {geoError && <p role="alert" className="mb-4 text-sm text-red-700">{geoError}</p>}
+
+      <div className="relative">
+      <div className={`border rounded-lg overflow-auto max-h-[80vh] bg-gray-800 min-h-[200px] ${radarImage && !radarIsLoading ? '' : 'flex items-center justify-center'}`}>
         {radarError && !radarIsLoading && <p className="text-red-400 p-4">{radarError}</p>}
         {radarIsLoading ? (
           <p className="text-white">Buscando imagen satelital más reciente...</p>
@@ -204,50 +184,41 @@ const RadarSection = () => {
             <img 
               id="radar-image" 
               src={radarImage} 
-              alt="Radar GOES-19" 
-              className="w-full h-auto transition-transform duration-300"
-              style={{ transform: `scale(${zoomLevel})` }}
+              alt="Imagen infrarroja de Mendoza tomada por el satélite GOES-19" 
+              className="block h-auto max-w-none"
+              style={{ width: `${zoomLevel * 100}%` }}
               onError={(e) => {
                 console.error('Error al cargar la imagen:', e);
                 e.target.src = 'https://placehold.co/600x400/111827/FFFFFF?text=Error+al+cargar+imagen';
               }}
             />
-            
-            {showZoomControls && (
-              <div className="absolute top-2 right-2 flex flex-col gap-1">
-                <button 
-                  className="bg-black bg-opacity-50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
-                  onClick={handleZoomIn}
-                  disabled={zoomLevel >= 3}
-                  title="Acercar"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                  </svg>
-                </button>
-                <button 
-                  className="bg-black bg-opacity-50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
-                  onClick={handleZoomOut}
-                  disabled={zoomLevel <= 0.5}
-                  title="Alejar"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            {/* Indicador de zoom */}
-            {zoomLevel !== 1 && (
-              <div className="absolute bottom-2 left-2 bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
-                Zoom: {Math.round(zoomLevel * 100)}%
-              </div>
-            )}
           </>
         ) : (
           <p className="text-white">No hay imagen disponible</p>
         )}
+      </div>
+      {radarImage && !radarIsLoading && (
+        <div className="absolute top-3 right-5 flex flex-col gap-2">
+          <button
+            type="button"
+            className="bg-black/60 text-white w-11 h-11 rounded-full text-2xl leading-none hover:bg-black/80 disabled:opacity-40"
+            onClick={handleZoomIn}
+            disabled={zoomLevel >= 3}
+            aria-label="Acercar"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="bg-black/60 text-white w-11 h-11 rounded-full text-2xl leading-none hover:bg-black/80 disabled:opacity-40"
+            onClick={handleZoomOut}
+            disabled={zoomLevel <= 1}
+            aria-label="Alejar"
+          >
+            −
+          </button>
+        </div>
+      )}
       </div>
       
       {legendImage && (
