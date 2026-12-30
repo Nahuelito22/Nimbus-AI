@@ -30,14 +30,14 @@ El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y 
 
 V3.0: recall 0,70 y precisión 0,21 (base 10,6 %). V3.1 con el umbral desplegado (0,56): recall 0/10. El test se usó para ajustar ambos modelos, y la división aleatoria por filas mete fuga por fecha. Detalle en el README ("Limitaciones conocidas") y en la sección "Qué sabemos y qué no" de la landing. No escribir "recall 100 %" ni presentar el modelo como sistema de alerta operativo.
 
-Diseño propuesto para reemplazar V3.1 en la web: `docs/diseno/indice-riesgo-manana.md` (índice por zona con la lluvia de GEFS).
+Diseño propuesto para reemplazar V3.1 en la web: `docs/diseno/indice-riesgo-manana.md` (índice por zona con la lluvia de GEFS). Ya existe en el backend: `src/services/indice_riesgo.py`, ruta pública `/api/indice-riesgo` y tabla `indice_riesgo` (registro diario: no editar ni completar filas a mano; si cambia la regla, cambiar `VERSION_REGLA`).
 
 ## Comandos
 
 ```bash
 # Backend (venv del proyecto en ./venv)
 venv/Scripts/python.exe run.py                      # Flask en :5000
-venv/Scripts/python.exe -m pytest                   # tests en src/tests
+venv/Scripts/python.exe -m pytest                   # tests en src/tests (SQLite en memoria; NIMBUS_TEST_RED=1 suma los que bajan de NOAA)
 
 # Frontend
 cd frontend && npm install && npm run dev           # Vite en :5173

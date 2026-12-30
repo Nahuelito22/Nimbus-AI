@@ -1,6 +1,6 @@
 # Diseño: índice de riesgo de granizo para mañana
 
-Propuesta del 30/12/2026, para revisar. Todavía no hay nada implementado.
+Propuesta del 30/12/2026. Etapa 1 (sin alertas automáticas) y etapa 2 (servicio, ruta y registro) implementadas; faltan el tablero y la landing.
 
 ## Por qué
 
@@ -55,6 +55,13 @@ Un índice **bajo, medio o alto** para mañana, por zona, según la lluvia que G
 ## Registro diario
 
 Cada índice emitido se guarda con fecha y hora **antes** de saber qué pasó. Así, al final de la temporada hay una evaluación realmente independiente, que es lo que hoy falta. El disco del Space de Hugging Face puede borrarse al reiniciar, así que conviene guardarlo en la base de datos, con una tabla nueva y su migración.
+
+Cómo quedó:
+
+- Tabla `indice_riesgo`, una fila por día, zona y versión de la regla. Si cambian los cortes, cambia `VERSION_REGLA`: lo ya emitido no se toca.
+- Una tarea del backend lo intenta cada hora, así que no depende de que alguien entre a la web. Si el Space está dormido, ese día puede faltar; un día sin registro cuenta como faltante, no como "bajo".
+- Solo registra el backend publicado. Una prueba local calcula el índice, pero no lo guarda.
+- Los días faltantes no se completan después: dejarían de ser índices emitidos antes.
 
 ## Etapas
 
