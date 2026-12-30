@@ -12,8 +12,7 @@ if sys.platform == 'win32':
         print(f"WARNING: No se pudo forzar la codificación UTF-8: {e}")
 
 from flask import send_from_directory
-import random
-import string
+import secrets
 import click
 from functools import wraps
 
@@ -48,6 +47,8 @@ from src.services.admin_services import (
     unban_user_service
 )
 from src.api.indice_riesgo_api import indice_riesgo_api
+from src.api.cuentas_api import MSG_CORTA, MSG_DEMASIADOS, contrasena_valida, cuentas_api
+from src.services.intentos import olvidar_intentos, registrar_intento
 
 # 1. Inicialización de la App con configuración de archivos estáticos
 app = Flask(__name__, 
@@ -134,6 +135,9 @@ def sesion_ya_no_vale(_header, claims):
     """Corta la sesión si la cuenta se borró, se suspendió o cambió de rol después de iniciarla."""
     user = User.query.filter_by(email=claims["sub"]).first()
     if user is None or user.is_suspended:
+        return True
+    # Las sesiones abiertas antes de cambiar la contraseña dejan de valer
+    if claims.get("huella", user.huella_contrasena) != user.huella_contrasena:
         return True
     # Una sesión de usuario común sigue valiendo si después le aprueban un rol: no le da permisos de más
     return claims.get("role") not in ("user", user.rol_efectivo)
@@ -239,6 +243,9 @@ def register():
         if not email or not password or not name:
             return jsonify({"msg": "Email, contraseña y nombre son requeridos"}), 400
 
+        if not contrasena_valida(password):
+            return jsonify({"msg": MSG_CORTA}), 400
+
         # Los roles administrativos nunca se pueden autoasignar al registrarse
         if role not in REGISTRABLE_ROLES:
             return jsonify({"msg": "Tipo de cuenta no válido"}), 400
@@ -264,7 +271,7 @@ def register():
             new_user.linkedin_profile = data.get('linkedinProfile', '')
         
         # Generar código de verificación para TODOS los usuarios
-        new_user.verification_code = ''.join(random.choices(string.digits, k=6))
+        new_user.verification_code = f"{secrets.randbelow(10**6):06d}"
         
         db.session.add(new_user)
         db.session.commit()
@@ -274,15 +281,16 @@ def register():
 
         # Preparar respuesta segura
         if correo_enviado:
-            msg = "Usuario creado exitosamente. Revisa tu correo para verificar tu cuenta."
+            msg = "Usuario creado exitosamente. Revisá tu correo para verificar tu cuenta."
         else:
             msg = "Tu cuenta se creó, pero no pudimos enviar el código de verificación."
         response_data = {"msg": msg, "correo_enviado": correo_enviado}
 
         return jsonify(response_data), 201
     except Exception as e:
-        app_logger.error(f"Error en el registro de {email}: {str(e)}")
-        return jsonify({"msg": f"Error en el registro: {str(e)}"}), 500
+        db.session.rollback()
+        app_logger.error(f"Error en el registro: {type(e).__name__}")
+        return jsonify({"msg": "No pudimos crear la cuenta. Probá de nuevo más tarde."}), 500
 
 @app.route('/api/login', methods=['POST'])
 def login():
@@ -294,36 +302,43 @@ def login():
         if not email or not password:
             return jsonify({"msg": "Email y contraseña son requeridos"}), 400
 
+        if not registrar_intento("login", email):
+            return jsonify({"msg": MSG_DEMASIADOS}), 429
+
         user = User.query.filter_by(email=email).first()
 
-        if user and user.is_suspended:
+        # Primero la contraseña: sin ella no se cuenta nada sobre el estado de la cuenta
+        if not user or not user.check_password(password):
+            return jsonify({"msg": "Email o contraseña incorrectos"}), 401
+        olvidar_intentos("login", email)
+
+        if user.is_suspended:
             return jsonify({"msg": "Tu cuenta ha sido suspendida. Contactá al administrador."} ), 403
 
         # Añadir comprobación de verificación de email
-        if user and not user.is_verified:
+        if not user.is_verified:
             # Devolvemos un error específico para que el frontend pueda manejarlo
             return jsonify({"error": "ACCOUNT_NOT_VERIFIED", "msg": "Tu cuenta no ha sido verificada."} ), 401
 
-        if user and user.check_password(password):  # Usar el método del modelo
-            # Añadir ID y nombre al token para uso en el frontend
-            additional_claims = {
-                "role": user.rol_efectivo,
-                "id": user.id,
-                "name": user.name
-            }
-            if user.solicitud_pendiente:
-                additional_claims["requested_role"] = user.role
-            if user.role in ("admin", "superadmin"):
-                segundos = app.config["JWT_ACCESS_TOKEN_EXPIRES"]
-            else:
-                segundos = app.config["SESION_CUENTA_COMUN_SEGUNDOS"]
-            access_token = create_access_token(identity=user.email, additional_claims=additional_claims,
-                                               expires_delta=timedelta(seconds=segundos))
-            return jsonify(access_token=access_token), 200
+        # Añadir ID y nombre al token para uso en el frontend
+        additional_claims = {
+            "role": user.rol_efectivo,
+            "id": user.id,
+            "name": user.name,
+            "huella": user.huella_contrasena
+        }
+        if user.solicitud_pendiente:
+            additional_claims["requested_role"] = user.role
+        if user.role in ("admin", "superadmin"):
+            segundos = app.config["JWT_ACCESS_TOKEN_EXPIRES"]
         else:
-            return jsonify({"msg": "Email o contraseña incorrectos"}), 401
+            segundos = app.config["SESION_CUENTA_COMUN_SEGUNDOS"]
+        access_token = create_access_token(identity=user.email, additional_claims=additional_claims,
+                                           expires_delta=timedelta(seconds=segundos))
+        return jsonify(access_token=access_token), 200
     except Exception as e:
-        return jsonify({"msg": f"Error en el login: {str(e)}"}), 500
+        app_logger.error(f"Error en el login: {type(e).__name__}")
+        return jsonify({"msg": "No pudimos iniciar la sesión. Probá de nuevo más tarde."}), 500
 
 @app.route('/api/verify-email', methods=['POST'])
 def verify_email():
@@ -335,6 +350,9 @@ def verify_email():
         if not email or not code:
             return jsonify({"msg": "Email y código son requeridos"}), 400
 
+        if not registrar_intento("codigo", email):
+            return jsonify({"msg": MSG_DEMASIADOS}), 429
+
         user = User.query.filter_by(email=email).first()
 
         if not user:
@@ -343,7 +361,7 @@ def verify_email():
         if user.is_verified:
             return jsonify({"msg": "Esta cuenta ya ha sido verificada"}), 400
 
-        if user.verification_code == code:
+        if user.verification_code and secrets.compare_digest(user.verification_code.encode(), str(code).strip().encode()):
             user.is_verified = True
             user.verification_code = None  # Limpiar el código después de usarlo
             db.session.commit()
@@ -352,8 +370,8 @@ def verify_email():
             return jsonify({"msg": "Código de verificación inválido"}), 400
     
     except Exception as e:
-        app_logger.error(f"Error en la verificación de email para {email}: {str(e)}")
-        return jsonify({"msg": f"Error en el proceso de verificación: {str(e)}"}), 500
+        app_logger.error(f"Error en la verificación de email: {type(e).__name__}")
+        return jsonify({"msg": "No pudimos verificar la cuenta. Probá de nuevo más tarde."}), 500
 
 @app.route('/api/auth/resend-verification', methods=['POST'])
 def resend_verification():
@@ -363,6 +381,9 @@ def resend_verification():
 
         if not email:
             return jsonify({"msg": "Email es requerido"}), 400
+
+        if not registrar_intento("correo", email):
+            return jsonify({"msg": MSG_DEMASIADOS}), 429
 
         user = User.query.filter_by(email=email).first()
 
@@ -374,7 +395,7 @@ def resend_verification():
             return jsonify({"msg": "Esta cuenta ya ha sido verificada."} ), 400
 
         # Generar un nuevo código y reenviar
-        user.verification_code = ''.join(random.choices(string.digits, k=6))
+        user.verification_code = f"{secrets.randbelow(10**6):06d}"
         db.session.commit()
         
         if not send_verification_email(user.email, user.verification_code):
@@ -383,8 +404,8 @@ def resend_verification():
         return jsonify({"msg": "Se ha enviado un nuevo código de verificación a tu correo."} ), 200
 
     except Exception as e:
-        app_logger.error(f"Error en resend_verification para {email}: {str(e)}")
-        return jsonify({"msg": f"Error al reenviar la verificación: {str(e)}"}), 500
+        app_logger.error(f"Error en resend_verification: {type(e).__name__}")
+        return jsonify({"msg": "No pudimos enviar el código. Probá de nuevo más tarde."}), 500
 
 
 # --- RUTAS DE ADMINISTRACIÓN ---
@@ -944,6 +965,7 @@ def disk_usage():
 
 # --- REGISTRO DE BLUEPRINTS ---
 app.register_blueprint(indice_riesgo_api)
+app.register_blueprint(cuentas_api)
 
 # --- LÓGICA PARA CONFIGURAR SUPERADMIN ---
 def setup_superadmin(app_instance):

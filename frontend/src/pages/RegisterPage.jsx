@@ -115,6 +115,8 @@ function RegisterPage() {
             <label className="block text-gray-700 dark:text-gray-200 mb-2" htmlFor="password">Contraseña</label>
             <PasswordInput
               autoComplete="new-password"
+              minLength={8}
+              placeholder="Al menos 8 caracteres"
               id="password"
               name="password"
               value={formData.password}
