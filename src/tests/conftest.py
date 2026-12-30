@@ -18,6 +18,11 @@ def app():
 def client(app):
     return app.test_client()
 
+@pytest.fixture(autouse=True)
+def sin_intentos_previos():
+    from src.services.intentos import olvidar_intentos
+    olvidar_intentos()
+
 @pytest.fixture
 def crear_cuenta(app):
     """Crea cuentas verificadas en la base en memoria y las borra al terminar."""

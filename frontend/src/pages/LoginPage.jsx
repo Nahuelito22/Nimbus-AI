@@ -94,6 +94,9 @@ function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+            <p className="mt-2 text-right text-sm">
+              <Link to="/recuperar" state={{ email }} className="text-blue-600 dark:text-blue-400 hover:underline">¿Olvidaste tu contraseña?</Link>
+            </p>
           </div>
           
           <button 

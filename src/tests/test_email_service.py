@@ -65,7 +65,7 @@ def test_el_registro_dice_si_el_correo_salio(client, enviado):
             reenvio = client.post("/api/auth/resend-verification", json={"email": datos["email"]})
         assert r.status_code == 201
         assert r.json["correo_enviado"] is enviado
-        assert ("Revisa tu correo" in r.json["msg"]) is enviado
+        assert ("Revisá tu correo" in r.json["msg"]) is enviado
         assert reenvio.status_code == (200 if enviado else 502)
     finally:
         User.query.filter_by(email=datos["email"]).delete()

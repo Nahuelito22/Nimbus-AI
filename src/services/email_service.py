@@ -31,14 +31,8 @@ def estado_del_correo():
     return valor
 
 
-def send_verification_email(user_email, verification_code):
-    """
-    Construye y envía un correo de verificación al usuario usando Brevo.
-    
-    Args:
-        user_email (str): La dirección de correo del destinatario.
-        verification_code (str): El código de 6 dígitos a enviar.
-    """
+def _enviar_correo(user_email, subject, titulo, cuerpo, aviso):
+    """Envía un correo con el formato de Nimbus usando Brevo. Devuelve si Brevo lo aceptó."""
     api_key = current_app.config.get('BREVO_API_KEY')
     sender_email = current_app.config.get('BREVO_DEFAULT_SENDER')
 
@@ -46,44 +40,32 @@ def send_verification_email(user_email, verification_code):
         app_logger.error("BREVO_API_KEY o BREVO_DEFAULT_SENDER no están configurados.")
         return False
 
-    # Configuración del cliente de Brevo
     configuration = sib_api_v3_sdk.Configuration()
     configuration.api_key['api-key'] = api_key
     api_instance = sib_api_v3_sdk.TransactionalEmailsApi(sib_api_v3_sdk.ApiClient(configuration))
 
-    subject = "Tu código de verificación para Nimbus AI"
-    
     html_content = f"""
     <div style="font-family: Arial, sans-serif; line-height: 1.6; text-align: center; color: #333;">
         <div style="max-width: 600px; margin: 20px auto; border: 1px solid #ddd; border-radius: 10px; padding: 20px;">
-            <h2 style="color: #0056b3;">Verificación de Cuenta en Nimbus AI</h2>
-            <p>¡Gracias por registrarte! Usá el siguiente código para activar tu cuenta:</p>
-            <div style="background-color: #f2f2f2; border-radius: 5px; padding: 15px; margin: 20px 0;">
-                <p style="font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #0056b3; margin: 0;">
-                    {verification_code}
-                </p>
-            </div>
-            <p>Si no solicitaste este registro, podés ignorar este correo de forma segura.</p>
+            <h2 style="color: #0056b3;">{titulo}</h2>
+            {cuerpo}
+            <p>{aviso}</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-            <p style="font-size: 12px; color: #888;">&copy; Nimbus AI - Todos los derechos reservados</p>
+            <p style="font-size: 12px; color: #888;">Nimbus AI, prototipo de investigación</p>
         </div>
     </div>
     """
-    
-    # Usar las clases del SDK para definir remitente y destinatario
-    sender = sib_api_v3_sdk.SendSmtpEmailSender(email=sender_email, name="Nimbus AI")
-    to = [sib_api_v3_sdk.SendSmtpEmailTo(email=user_email)]
-    
+
     send_smtp_email = sib_api_v3_sdk.SendSmtpEmail(
-        to=to,
+        to=[sib_api_v3_sdk.SendSmtpEmailTo(email=user_email)],
         html_content=html_content,
-        sender=sender,
+        sender=sib_api_v3_sdk.SendSmtpEmailSender(email=sender_email, name="Nimbus AI"),
         subject=subject
     )
 
     try:
-        api_response = api_instance.send_transac_email(send_smtp_email)
-        app_logger.info(f"Correo de verificación enviado a {user_email} a través de Brevo. Response: {api_response}")
+        api_instance.send_transac_email(send_smtp_email)
+        app_logger.info(f"Correo enviado a {user_email} a través de Brevo: {subject}")
         return True
     except ApiException as e:
         # El cuerpo del error de Brevo suele tener más detalles
@@ -92,3 +74,33 @@ def send_verification_email(user_email, verification_code):
     except Exception as e:
         app_logger.error(f"Excepción general al enviar correo con Brevo: {str(e)}")
         return False
+
+
+def send_verification_email(user_email, verification_code):
+    """Envía el código de 6 dígitos que activa la cuenta."""
+    return _enviar_correo(
+        user_email,
+        "Tu código de verificación para Nimbus AI",
+        "Verificación de Cuenta en Nimbus AI",
+        f"""<p>¡Gracias por registrarte! Usá el siguiente código para activar tu cuenta:</p>
+            <div style="background-color: #f2f2f2; border-radius: 5px; padding: 15px; margin: 20px 0;">
+                <p style="font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #0056b3; margin: 0;">
+                    {verification_code}
+                </p>
+            </div>""",
+        "Si no solicitaste este registro, podés ignorar este correo de forma segura.",
+    )
+
+
+def send_password_reset_email(user_email, enlace, minutos):
+    """Envía el enlace para elegir otra contraseña."""
+    return _enviar_correo(
+        user_email,
+        "Elegí otra contraseña para Nimbus AI",
+        "Restablecer tu contraseña",
+        f"""<p>Recibimos un pedido para cambiar la contraseña de tu cuenta. El enlace vence en {minutos} minutos y sirve una sola vez.</p>
+            <p style="margin: 24px 0;">
+                <a href="{enlace}" style="background-color: #0056b3; color: #fff; padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">Elegir otra contraseña</a>
+            </p>""",
+        "Si no lo pediste, ignorá este correo: tu contraseña no cambia.",
+    )

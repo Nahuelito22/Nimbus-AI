@@ -1,4 +1,5 @@
 import os
+import secrets
 from dotenv import load_dotenv
 
 # Construir la ruta explícita al archivo .env en la raíz del proyecto
@@ -7,6 +8,21 @@ dotenv_path = os.path.join(basedir, '.env')
 
 # Cargar el archivo .env
 load_dotenv(dotenv_path=dotenv_path)
+
+CLAVES_PUBLICAS = ('una-clave-secreta-muy-dificil-de-adivinar', 'otra-clave-secreta-para-jwt')
+
+
+def clave_secreta(nombre):
+    """Lee la clave del entorno. Si falta, o es una de las que estuvieron publicadas en el código, usa una al azar.
+
+    Con una clave al azar las sesiones se cortan en cada reinicio, pero nadie puede falsificarlas.
+    """
+    valor = os.getenv(nombre)
+    if valor and valor not in CLAVES_PUBLICAS:
+        return valor
+    print(f"WARNING: falta configurar {nombre}; las sesiones se van a cortar en cada reinicio.")
+    return secrets.token_hex(32)
+
 
 class Config:
     # Configuración de APIs
@@ -27,8 +43,11 @@ class Config:
     NEWSAPI_URL = "https://newsapi.org/v2/everything"
 
     # Claves secretas para firmar la sesión y los tokens JWT
-    SECRET_KEY = os.getenv('SECRET_KEY', 'una-clave-secreta-muy-dificil-de-adivinar')
-    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'otra-clave-secreta-para-jwt')
+    SECRET_KEY = clave_secreta('SECRET_KEY')
+    JWT_SECRET_KEY = clave_secreta('JWT_SECRET_KEY')
+
+    # Dirección de la web, para los enlaces que van por correo
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://nimbusai.com.ar').rstrip('/')
     
     # Configuración de JWT
     # Duración de la sesión en segundos: 1 hora para administración, 12 horas para el resto
