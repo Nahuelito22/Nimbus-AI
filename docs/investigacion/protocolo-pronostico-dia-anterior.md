@@ -31,4 +31,4 @@ Hay unos 30 positivos de validación: los intervalos van a ser anchos. El result
 
 ## Notas posteriores
 
-- **31/12/2026, resultado.** No confirmado: +0,018 [−0,022, +0,061] contra la lluvia pronosticada sola. Detalle y límites en `notebooks/15_pronostico_dia_anterior.ipynb`.
+- **30/12/2026, resultado.** No confirmado: +0,018 [−0,022, +0,061] contra la lluvia pronosticada sola. Detalle y límites en `notebooks/15_pronostico_dia_anterior.ipynb`.

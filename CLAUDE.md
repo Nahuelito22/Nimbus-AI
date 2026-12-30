@@ -30,6 +30,8 @@ El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y 
 
 V3.0: recall 0,70 y precisión 0,21 (base 10,6 %). V3.1 con el umbral desplegado (0,56): recall 0/10. El test se usó para ajustar ambos modelos, y la división aleatoria por filas mete fuga por fecha. Detalle en el README ("Limitaciones conocidas") y en la sección "Qué sabemos y qué no" de la landing. No escribir "recall 100 %" ni presentar el modelo como sistema de alerta operativo.
 
+Diseño propuesto para reemplazar V3.1 en la web: `docs/diseno/indice-riesgo-manana.md` (índice por zona con la lluvia de GEFS).
+
 ## Comandos
 
 ```bash

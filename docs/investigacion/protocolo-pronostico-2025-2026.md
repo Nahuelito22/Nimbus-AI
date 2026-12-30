@@ -1,6 +1,6 @@
 # Protocolo: pronóstico operativo 2025–2026
 
-Escrito el 31/12/2026, **antes** de descargar los pronósticos de este período. Los cambios se anotan al final con fecha y motivo.
+Escrito el 30/12/2026, **antes** de descargar los pronósticos de este período. Los cambios se anotan al final con fecha y motivo.
 
 ## Pregunta
 
@@ -30,4 +30,4 @@ El resultado se publica salga como salga.
 
 ## Notas posteriores
 
-- **31/12/2026, resultado.** No confirmado: +0,018 [−0,028, +0,064] contra la lluvia pronosticada sola. Detalle y límites en `notebooks/16_pronostico_2025_2026.ipynb`.
+- **30/12/2026, resultado.** No confirmado: +0,018 [−0,028, +0,064] contra la lluvia pronosticada sola. Detalle y límites en `notebooks/16_pronostico_2025_2026.ipynb`.
