@@ -39,3 +39,9 @@ Escrito el 29/12/2026, **antes** de reunir los eventos y de evaluar cualquier mo
 - Secundarias: la misma diferencia en todo el año, AP, y precisión y alertas al detectar el 70 % de los casos.
 
 El resultado se publica salga como salga.
+
+## Notas posteriores
+
+- **30/12/2026, antes de evaluar.** Lista de eventos cerrada en `data/raw/eventos_granizo_2025_2026.csv` (commit `e161d64`): 58 positivos en 38 fechas y 29 días-estación dudosos.
+- **30/12/2026, antes de evaluar.** La lluvia de prueba de Mendoza Aero se pide con longitud −68,70 en lugar de −68,78. Con la original, Open-Meteo devuelve hoy otra celda que la guardada en el dataset (86 % de días iguales en 2024); con −68,70 coincide el 100 % en 2017–2024. Se decidió solo con datos de entrenamiento.
+- **Limitación encontrada.** La lluvia de entrenamiento mezcla dos fuentes: ERA5 hasta 2016 y un modelo de unos 9 km desde 2017, que es también la de la prueba.
