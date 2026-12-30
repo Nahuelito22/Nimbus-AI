@@ -55,4 +55,5 @@ node_modules
 
 # Series horarias de ERA5 (se regeneran con tools/descargar_era5.py)
 data/raw/era5_cache/
+data/raw/gefs_cache/
 .venv-era5/
