@@ -48,7 +48,6 @@ from src.services.admin_services import (
     suspend_user_service,
     unban_user_service
 )
-from src.api.data_scientist_api import data_scientist_api
 from src.api.indice_riesgo_api import indice_riesgo_api
 
 # 1. Inicialización de la App con configuración de archivos estáticos
@@ -227,7 +226,7 @@ def internal_error(error):
     return jsonify({"error": "Error interno del servidor"}), 500
 
 # 5. Rutas de Autenticación
-REGISTRABLE_ROLES = ['user', 'defensa_civil', 'meteorologo', 'cientifico_datos']
+REGISTRABLE_ROLES = ['user', 'defensa_civil', 'meteorologo']
 
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -268,10 +267,6 @@ def register():
             new_user.license_number = data.get('licenseNumber', '')
             new_user.workplace = data.get('workplace', '')
             new_user.linkedin_profile = data.get('linkedinProfile', '')
-        elif role == 'cientifico_datos':
-            new_user.organization = data.get('organization', '')
-            new_user.github_profile = data.get('githubProfile', '')
-            new_user.interest_description = data.get('interestDescription', '')
         
         # Generar código de verificación para TODOS los usuarios
         new_user.verification_code = ''.join(random.choices(string.digits, k=6))
@@ -1030,7 +1025,6 @@ def disk_usage():
         return jsonify({"error": str(e)}), 500
 
 # --- REGISTRO DE BLUEPRINTS ---
-app.register_blueprint(data_scientist_api)
 app.register_blueprint(indice_riesgo_api)
 
 # --- LÓGICA PARA CONFIGURAR SUPERADMIN ---

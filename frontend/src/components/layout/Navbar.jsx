@@ -21,7 +21,7 @@ function Navbar() {
           <>
             <span className={`text-sm ${isMobile ? 'block text-gray-800 dark:text-gray-200 px-3 py-2' : 'text-white inline-block max-w-[12rem] truncate'}`}>Hola, {user.name || user.email}</span>
             
-            {[{ path: '/dashboard', label: 'Tablero' }, ...toolsFor(user)].map(({ path, label }) => (
+            {[{ path: '/dashboard', label: 'Tablero' }, { path: '/datos', label: 'Datos' }, ...toolsFor(user)].map(({ path, label }) => (
               <NavLink key={path} to={path} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
                 {label}
               </NavLink>
@@ -32,6 +32,7 @@ function Navbar() {
         ) : (
           <>
             <NavLink to="/" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Inicio</NavLink>
+            <NavLink to="/datos" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Datos</NavLink>
             <NavLink to="/login" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Iniciar Sesión</NavLink>
             <NavLink to="/register" onClick={isMobile ? closeMobileMenu : undefined} className={`px-3 py-1 rounded ${isMobile ? 'block text-white bg-[#00809a]' : 'bg-white text-[#10171a] hover:bg-white/90'}`}>Regístrate</NavLink>
           </>

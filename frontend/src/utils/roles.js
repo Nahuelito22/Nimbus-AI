@@ -11,7 +11,6 @@ export const ROLE_LABELS = {
 export const TOOLS = [
   { path: '/meteorologist-dashboard', label: 'Meteorología', roles: ['meteorologo', 'admin', 'superadmin'] },
   { path: '/civil-defense-dashboard', label: 'Defensa Civil', roles: ['defensa_civil', 'admin', 'superadmin'] },
-  { path: '/data-scientist-dashboard', label: 'Datos', roles: ['cientifico_datos', 'admin', 'superadmin'] },
   { path: '/admin', label: 'Administración', roles: ['admin', 'superadmin'] },
 ];
 
