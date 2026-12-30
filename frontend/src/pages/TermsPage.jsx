@@ -3,15 +3,17 @@ import React from 'react';
 function TermsPage() {
   return (
     <div className="container mx-auto px-6 py-12 max-w-4xl">
-      <h1 className="text-4xl font-bold text-gray-800 mb-6">Térmimos y Condiciones de Uso</h1>
+      <h1 className="text-4xl font-bold text-gray-800 mb-6">Términos y Condiciones de Uso</h1>
       <div className="space-y-6 text-gray-700">
         
-        <p><strong>Última actualización:</strong> 4 de Noviembre, 2025 </p>
+        <p><strong>Última actualización:</strong> 30 de diciembre de 2026 </p>
         
-        <p>Bienvenido a Nimbus AI ("el Servicio"). Estos términos y condiciones rigen su acceso y uso de los servicios de predicción de granizo proporcionados. Al registrarse o utilizar nuestro servicio, usted acepta estar sujeto a estos términos en su totalidad.</p>
+        <p>Bienvenido a Nimbus AI ("el Servicio"). Estos términos y condiciones rigen su acceso y uso del índice experimental de riesgo de granizo y las demás funciones de la plataforma. Al registrarse o utilizar nuestro servicio, usted acepta estar sujeto a estos términos en su totalidad.</p>
 
         <h2 className="text-2xl font-semibold text-gray-800 pt-4">1. Descripción del Servicio</h2>
-        <p>Nimbus AI es un **proyecto académico y experimental** de pronóstico meteorológico. La Plataforma utiliza un modelo de inteligencia artificial multimodal que combina datos meteorológicos numéricos (de fuentes como Open-Meteo) e imágenes satelitales (de GOES) para generar una <strong>probabilidad</strong> de eventos de granizo en la provincia de Mendoza.</p>
+        <p>Nimbus AI es un <strong>proyecto académico y experimental</strong>. Publica un índice de riesgo de granizo para el día siguiente en cuatro zonas de Mendoza, con tres niveles (bajo, medio y alto) calculados a partir de la lluvia que pronostica el modelo GEFS de NOAA. Se calcula de noviembre a marzo.</p>
+        <p>El índice <strong>no es una probabilidad ni una alerta</strong>. Un nivel bajo no significa que no haya riesgo, y un nivel alto no significa que vaya a caer granizo. Para alertas oficiales, consulte al Servicio Meteorológico Nacional y a Defensa Civil.</p>
+        <p>Algunas vistas profesionales conservan, con un aviso, la salida de un modelo anterior (V3.1), que no demostró capacidad de detectar granizo.</p>
         <p>El Servicio se proporciona "tal cual", con fines informativos y de investigación, y está sujeto a cambios o interrupciones sin previo aviso.</p>
 
         <h2 className="text-2xl font-semibold text-gray-800 pt-4">2. Cuentas de Usuario y Roles</h2>
@@ -23,7 +25,7 @@ function TermsPage() {
         </ul>
 
         <h2 className="text-2xl font-semibold text-gray-800 pt-4">3. Limitación de Responsabilidad (Descargo de Responsabilidad)</h2>
-        <p>Este es un proyecto académico y NO un servicio meteorológico comercial certificado. Las predicciones proporcionadas por Nimbus AI son el resultado de un modelo probabilístico y experimental y **NO constituyen una garantía** de las condiciones meteorológicas futuras.</p>
+        <p>Este es un proyecto académico y NO un servicio meteorológico comercial certificado. El índice y las demás salidas de Nimbus AI son experimentales y <strong>NO constituyen una garantía</strong> de las condiciones meteorológicas futuras.</p>
         <p>Los desarrolladores de Nimbus AI no se hacen responsables de ninguna manera por:</p>
         <ul className="list-disc list-inside space-y-2 pl-4">
           <li>La precisión, fiabilidad o disponibilidad de los datos provenientes de APIs externas (NOAA, Open-Meteo, GOES).</li>
@@ -33,7 +35,7 @@ function TermsPage() {
         <p><strong>Usted utiliza este servicio bajo su propio y absoluto riesgo.</strong></p>
 
         <h2 className="text-2xl font-semibold text-gray-800 pt-4">4. Propiedad Intelectual</h2>
-        <p>El modelo de inteligencia artificial, la arquitectura del software, el código fuente del back-end y front-end, y la marca "Nimbus AI" son propiedad intelectual de los desarrolladores del proyecto. Se permite el uso de la aplicación según estos términos, pero no se otorga licencia para replicar, modificar o distribuir el software sin permiso explícito.</p>
+        <p>El código fuente es abierto y se distribuye bajo la <a className="text-blue-600 underline" href="https://github.com/Nahuelito22/Nimbus-AI/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">licencia MIT</a>, que permite usarlo, modificarlo y distribuirlo con las condiciones que ahí se indican. Los datos de terceros (NOAA, Open-Meteo, Copernicus y otros) conservan sus propias licencias.</p>
 
         <h2 className="text-2xl font-semibold text-gray-800 pt-4">5. Modificación de los Términos</h2>
         <p>Nos reservamos el derecho de modificar estos términos en cualquier momento. Se notificará a los usuarios de cambios significativos. El uso continuado del servicio después de dichas modificaciones constituirá su aceptación de los nuevos términos.</p>
