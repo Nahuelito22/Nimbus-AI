@@ -9,13 +9,15 @@ Prototipo de investigación abierto (MIT) que estima la probabilidad de granizo 
 | Frontend (React 18, Vite, Tailwind 3, Leaflet, Recharts) | `frontend/` | Vercel (`nimbusai.com.ar`; también `nimbus-ai-mdz.vercel.app`) |
 | Backend (**Flask**, JWT, SQLAlchemy, Alembic) | `src/` (`src/app.py` concentra las rutas) | Space de HF `Nahuelito22/Nimbus-Backend`, desde la rama `deploy-backend` (remote `space`) |
 | API del modelo (FastAPI + Keras V3.1) | **No está en este repo**: solo en el Space `Nahuelito22/Nimbus-AI` (`src/api/main.py`) | `nahuelito22-nimbus-ai.hf.space/api/predict` |
-| Investigación | `notebooks/01`–`11` (escritos para Colab, rutas de Google Drive); `12` corre local (modelo de referencia con separación temporal) | — |
+| Investigación | `notebooks/01`–`11` (escritos para Colab, rutas de Google Drive); `12` y `13` corren local (modelo de referencia con separación temporal y variables de tormenta) | — |
 
 El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y llama a la API del modelo. Esa API descarga sola la imagen GOES-19.
 
 ## Datos
 
 - `data/processed/dataset_final_enriquecido.csv`: 37.399 días-estación, 5 estaciones NOAA, 2000–2024; 95 filas con granizo (86 fechas). Las etiquetas salen de noticias y TuTiempo, así que un día sin reporte **no** es un día sin granizo.
+- `data/processed/era5_tormenta_diario.csv.gz`: CAPE, cortante, isoterma 0 °C, etc. por día y estación, 2000–06/2026. Se genera con `tools/descargar_era5.py` (entorno aparte, `requirements-era5.txt`).
+- La prueba 2021–2024 ya se usó en el notebook 12: comparar modelos solo en la validación temporal 2012–2020.
 - `data/processed/modelo_multimodal/sets_finales/`: train/test en `.npy` y `scaler.pkl` de V3.
 - `data/raw/imagenes_satelitales/` (~13 GB) está en `.gitignore`: solo existe en la máquina de Nahuel, no en sesiones en la nube. Hay dos muestras `.nc` en `data/raw/imagenes_satelitales_muestra/`.
 
