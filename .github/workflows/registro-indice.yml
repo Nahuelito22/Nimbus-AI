@@ -1,0 +1,27 @@
+# Despierta el backend (el Space se duerme a las 48 h sin visitas) y comprueba que el índice
+# de mañana quede registrado antes de saber qué pasó. Ver docs/diseno/indice-riesgo-manana.md
+name: Registro diario del índice de riesgo
+
+on:
+  schedule:  # UTC. GEFS se publica cerca de las 04:05; la segunda pasada cubre fallas de la primera
+    - cron: '23 8 * 1-3,10-12 *'
+    - cron: '23 16 * 1-3,10-12 *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  registrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pedir el índice y comprobar el registro
+        run: |
+          for i in $(seq 1 12); do
+            r=$(curl -sS -m 60 https://nahuelito22-nimbus-backend.hf.space/api/indice-riesgo || true)
+            echo "Intento $i: ${r:0:600}"
+            if jq -e '.registrado == true or .estado == "fuera_de_temporada"' >/dev/null 2>&1 <<<"$r"; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::El índice de mañana no quedó registrado"
+          exit 1
