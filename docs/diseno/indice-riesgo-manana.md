@@ -59,7 +59,7 @@ Cada índice emitido se guarda con fecha y hora **antes** de saber qué pasó. A
 Cómo quedó:
 
 - Tabla `indice_riesgo`, una fila por día, zona y versión de la regla. Si cambian los cortes, cambia `VERSION_REGLA`: lo ya emitido no se toca.
-- Una tarea del backend lo intenta cada hora, así que no depende de que alguien entre a la web. Si el Space está dormido, ese día puede faltar; un día sin registro cuenta como faltante, no como "bajo".
+- Una tarea del backend lo intenta cada hora, así que no depende de que alguien entre a la web. El Space se duerme a las 48 h sin visitas: `.github/workflows/registro-indice.yml` lo despierta dos veces por día y falla si el índice no quedó guardado. Un día sin registro cuenta como faltante, no como "bajo".
 - Solo registra el backend publicado. Una prueba local calcula el índice, pero no lo guarda.
 - Los días faltantes no se completan después: dejarían de ser índices emitidos antes.
 

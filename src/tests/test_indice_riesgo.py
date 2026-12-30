@@ -46,6 +46,7 @@ def test_registra_una_sola_vez(base):
     assert {z["id"]: z["nivel"] for z in r["zonas"]} == {"gran_mendoza": "alto", "este": "bajo", "sur": "medio", "malargue": "bajo"}
     reiniciar()  # como si respondiera otro proceso
     assert ir.indice_para_manana(VERANO) == r
+    assert r["registrado"] is True
     assert len(base) == 1 and IndiceRiesgo.query.count() == 4
     assert all(f.emitido_en for f in IndiceRiesgo.query)
 
@@ -63,7 +64,8 @@ def test_si_otro_proceso_ya_registro_vale_lo_registrado(base):
 
 def test_sin_tabla_igual_responde(base):
     db.drop_all()
-    assert ir.indice_para_manana(VERANO)["estado"] == "ok"
+    r = ir.indice_para_manana(VERANO)
+    assert r["estado"] == "ok" and r["registrado"] is False
 
 
 def test_sin_pronostico_no_inventa_ni_insiste(base, monkeypatch):
