@@ -34,12 +34,11 @@ from flask_migrate import Migrate
 from src.services.clima import get_clima
 from src.services.news_service import get_news_safe
 from src.services.meteo import get_weather_by_coords, get_clima_by_ip, get_clima_ciudad
-from src.services.orchestration import get_hail_prediction, get_dashboard_weather, get_hail_prediction_with_details
+from src.services.orchestration import get_hail_prediction, get_dashboard_weather
 from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images
 from src.services.email_service import estado_del_correo, send_verification_email
 from src.database import db  # Importar db desde nuestro archivo database.py
 from src.services.logger import app_logger
-from src.services.civil_defense_service import get_civil_defense_data
 from src.services.admin_services import (
     get_all_users_service,
     approve_user_service,
@@ -72,7 +71,7 @@ origins = [
 
 # Ajustes adicionales en la config de Flask para CORS
 app.config['CORS_HEADERS'] = 'Content-Type,Authorization'
-# CLAVE: Usamos r"/*" para cubrir TODO (api, civil-defense, static, etc.)
+# CLAVE: Usamos r"/*" para cubrir TODO (api, static, etc.)
 app.config['CORS_RESOURCES'] = {r"/*": {"origins": origins}}
 
 # Inicializar flask-cors de forma explícita y permisiva
@@ -226,7 +225,7 @@ def internal_error(error):
     return jsonify({"error": "Error interno del servidor"}), 500
 
 # 5. Rutas de Autenticación
-REGISTRABLE_ROLES = ['user', 'defensa_civil', 'meteorologo']
+REGISTRABLE_ROLES = ['user', 'meteorologo']
 
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -259,11 +258,7 @@ def register():
         new_user.set_password(password)
         
         # Agregar campos adicionales según el rol
-        if role == 'defensa_civil':
-            new_user.institution = data.get('institution', '')
-            new_user.employee_id = data.get('employeeId', '')
-            new_user.institutional_email = data.get('institutionalEmail', '')
-        elif role == 'meteorologo':
+        if role == 'meteorologo':
             new_user.license_number = data.get('licenseNumber', '')
             new_user.workplace = data.get('workplace', '')
             new_user.linkedin_profile = data.get('linkedinProfile', '')
@@ -813,68 +808,6 @@ def storm_variables():
     except Exception as e:
         app_logger.error(f"Error en storm_variables: {type(e).__name__}")
         return jsonify({"error": "El pronóstico no está disponible en este momento."}), 502
-
-@app.route('/api/meteorologist/predict-with-details', methods=['GET'])
-@professional_required()
-def predict_with_details():
-    """
-    Endpoint para que meteorólogos obtengan una predicción detallada, incluyendo la entrada del modelo.
-    """
-    lat = request.args.get('lat')
-    lon = request.args.get('lon')
-
-    if not lat or not lon:
-        return jsonify({"error": "Se requieren los parámetros 'lat' y 'lon'"}), 400
-
-    try:
-        result = get_hail_prediction_with_details(float(lat), float(lon))
-        if 'error' in result:
-            return jsonify(result), 500
-        return jsonify(result)
-
-    except Exception as e:
-        app_logger.error(f"Error en la predicción detallada: {str(e)}")
-        return jsonify({"error": f"Ocurrió un error en la predicción detallada: {str(e)}"}), 500
-
-@app.route('/civil-defense/dashboard', methods=['GET'])
-@app.route('/api/civil-defense/dashboard', methods=['GET'])
-@professional_required()
-def civil_defense_dashboard():
-    """
-    Endpoint para que Defensa Civil obtenga datos de alertas y zonas de riesgo.
-    """
-    try:
-        data = get_civil_defense_data()
-        return jsonify(data)
-    except Exception as e:
-        app_logger.error(f"Error en el dashboard de Defensa Civil: {str(e)}")
-        return jsonify({"error": f"Ocurrió un error en el dashboard de Defensa Civil: {str(e)}"}), 500
-
-@app.route('/api/dashboard/weather-data', methods=['GET'])
-@professional_required()
-def dashboard_weather_data():
-    """
-    Endpoint para que los dashboards profesionales obtengan datos meteorológicos completos.
-    """
-    lat = request.args.get('lat')
-    lon = request.args.get('lon')
-
-    if not lat or not lon:
-        return jsonify({"error": "Se requieren los parámetros 'lat' y 'lon'"}), 400
-
-    try:
-        # Llama a la función orquestadora que devuelve los datos crudos
-        result = get_dashboard_weather(float(lat), float(lon))
-        
-        if "error" in result:
-            app_logger.error(f"Error en get_dashboard_weather: {result['error']}")
-            return jsonify(result), 500
-
-        return jsonify(result)
-
-    except Exception as e:
-        app_logger.error(f"Error general en dashboard_weather_data: {str(e)}")
-        return jsonify({"error": f"Ocurrió un error interno en el servidor: {e}"}), 500
 
 
 # --- RUTAS EXISTENTES ---

@@ -8,7 +8,6 @@ import RegisterPage from '../pages/RegisterPage';
 import AdminPage from '../pages/AdminPage';
 import VerifyEmailPage from '../pages/VerifyEmailPage';
 import MeteorologistDashboard from '../pages/MeteorologistDashboard';
-import CivilDefensePage from '../pages/CivilDefensePage';
 import DataPage from '../pages/DataPage';
 import TermsPage from '../pages/TermsPage';
 import PrivacyPage from '../pages/PrivacyPage';
@@ -44,7 +43,6 @@ function AppRoutes() {
       {/* Rutas protegidas por rol */}
       {toolRoute('/admin', <AdminPage />)}
       {toolRoute('/meteorologist-dashboard', <MeteorologistDashboard />)}
-      {toolRoute('/civil-defense-dashboard', <CivilDefensePage />)}
       <Route
         path="/dashboard"
         element={user ? <DashboardPage /> : <Navigate to="/login" />}
