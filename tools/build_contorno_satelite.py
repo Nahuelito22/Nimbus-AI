@@ -3,7 +3,8 @@
 Usa la misma proyección y el mismo recorte que src/services/goes_service.py: si cambia
 el recorte, hay que volver a correrlo.
 
-Salida: frontend/src/components/dashboard/satelliteOverlay.js
+Salidas: frontend/src/components/dashboard/satelliteOverlay.js (web)
+         src/services/contorno_mendoza.json (reporte PDF)
 Uso (desde la raíz del repo): venv/Scripts/python.exe tools/build_contorno_satelite.py
 """
 import json
@@ -16,6 +17,7 @@ from shapely.ops import transform, unary_union
 RAIZ = Path(__file__).resolve().parent.parent
 GEOJSON = RAIZ / "data/raw/departamentos-mendoza.json"
 SALIDA = RAIZ / "frontend/src/components/dashboard/satelliteOverlay.js"
+SALIDA_PDF = RAIZ / "src/services/contorno_mendoza.json"
 ANCHO = 1000
 CIUDADES = {
     "Mendoza": (-32.89, -68.84),
@@ -53,6 +55,9 @@ def main():
         f"export const WIDTH = {ANCHO};\nexport const HEIGHT = {ALTO};\n"
         f"export const CITIES = {json.dumps(ciudades, ensure_ascii=False)};\n"
         f"export const PROVINCE = '{trazo}';\n", encoding="utf-8")
+    puntos = [[round(x), round(y)] for x, y in borde.coords[:-1]]
+    SALIDA_PDF.write_text(json.dumps({"ancho": ANCHO, "alto": ALTO, "ciudades": ciudades, "provincia": puntos},
+                                     ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{ANCHO}x{ALTO}, {len(borde.coords)} puntos, {SALIDA.stat().st_size / 1000:.1f} kB")
 
 

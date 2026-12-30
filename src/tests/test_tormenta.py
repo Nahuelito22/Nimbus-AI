@@ -64,9 +64,9 @@ def test_el_reporte_no_conserva_la_ubicacion(client, auth, tmp_path, monkeypatch
     imagen = carpeta / "latest_product_band_13_x_marker_-32.89_-68.84.png"
     imagen.write_bytes(b"x")
     monkeypatch.setattr("src.app.__file__", str(tmp_path / "app.py"))
-    monkeypatch.setattr("src.app.get_dashboard_weather", lambda *a: {})
+    monkeypatch.setattr("src.app.variables_de_tormenta", lambda *a: {"horas": []})
     monkeypatch.setattr("src.app.get_latest_goes_product", lambda **k: {"url": f"/x/{imagen.name}"})
-    monkeypatch.setattr("src.app.generate_report_pdf", lambda datos, ruta: b"pdf" if ruta == str(imagen) else b"")
+    monkeypatch.setattr("src.app.generate_report_pdf", lambda lat, lon, horas, ruta, hora: b"pdf" if ruta == str(imagen) else b"")
     r = client.get("/api/meteorologist/generate-report?lat=-32.89&lon=-68.84", headers=auth)
     assert r.data == b"pdf"
     assert not imagen.exists()
