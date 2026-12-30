@@ -29,7 +29,7 @@ const DiskUsageMonitor = () => {
         }
 
         if (error) {
-            return <p className="text-center text-red-500">Error: {error}</p>;
+            return <p className="text-center text-red-500 dark:text-red-400">Error: {error}</p>;
         }
 
         if (!diskUsage) {

@@ -55,7 +55,7 @@ export const generateReport = async (lat, lon) => {
     } catch (error) {
         // Manejar errores de red u otros
         if (error.message === 'Failed to fetch') {
-            throw new Error('No se pudo conectar con el servidor. Verifica tu conexión.');
+            throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
         }
         // Re-lanzar el error para que el componente de UI lo pueda manejar
         throw error;

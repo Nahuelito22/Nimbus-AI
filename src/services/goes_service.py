@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 import time
 import uuid
 import hashlib
@@ -22,7 +23,7 @@ PRODUCT_NAME = 'ABI-L2-CMIPF'
 STATIC_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'static', 'radar_images'))
 
 # Configuración de caché y limpieza
-CACHE_DURATION_MINUTES = 30  # Tiempo de caché en minutos
+CACHE_DURATION_MINUTES = 10  # El satélite publica una imagen cada 10 minutos
 MAX_IMAGES_PER_CONFIG = 4    # Máximo de imágenes por configuración (banda+paleta)
 MAX_AGE_HOURS = 24          # Edad máxima de imágenes (horas)
 CLEANUP_PROBABILITY = 0.1   # Probabilidad de ejecutar limpieza (10%)
@@ -107,6 +108,19 @@ def discard_located_images(*paths):
                 pass
             except OSError as e:
                 print(f"WARNING: No se pudo borrar una imagen con ubicación: {type(e).__name__}")
+
+def scan_time_from_key(file_key):
+    """Hora UTC en que el satélite empezó la imagen, según el nombre del archivo de NOAA (_sAAAADDDHHMM...)."""
+    m = re.search(r'_s(\d{11})', file_key)
+    return datetime.strptime(m.group(1), '%Y%j%H%M').strftime('%Y-%m-%dT%H:%M:00Z') if m else ''
+
+def read_scan_time(image_path):
+    """Hora guardada dentro del PNG: así la imagen en caché conserva la suya."""
+    try:
+        with Image.open(image_path) as img:
+            return img.info.get('ScanTime') or None
+    except OSError:  # Sin la hora la imagen sirve igual, y quien llama tiene que poder borrarla
+        return None
 
 def get_cached_image(cache_key):
     """Busca una imagen en caché válida (imagen + leyenda)."""
@@ -242,7 +256,8 @@ def get_latest_goes_image_url(band: int, palette: str = 'inferno', force_refresh
             
             ax.axis('off')
             fig.tight_layout(pad=0)
-            plt.savefig(output_png_path, bbox_inches='tight', pad_inches=0, transparent=True)
+            plt.savefig(output_png_path, bbox_inches='tight', pad_inches=0, transparent=True,
+                        metadata={'ScanTime': scan_time_from_key(file_key)})
             plt.close(fig)
 
             fig_legend = plt.figure(figsize=(6, 1), dpi=100)
@@ -441,7 +456,8 @@ def get_latest_goes_product(product_id: str, force_refresh: bool = False, user_l
 
             ax.axis('off')
             fig.tight_layout(pad=0)
-            plt.savefig(output_png_path, bbox_inches='tight', pad_inches=0, transparent=True)
+            plt.savefig(output_png_path, bbox_inches='tight', pad_inches=0, transparent=True,
+                        metadata={'ScanTime': scan_time_from_key(file_key)})
             plt.close(fig)
             print(f"Generada (Matplotlib): {os.path.basename(output_png_path)}")
 

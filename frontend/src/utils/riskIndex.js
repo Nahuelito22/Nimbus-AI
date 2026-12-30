@@ -3,9 +3,9 @@ import { getRiskIndex } from '../api/riskIndex';
 
 // Frecuencias de la evaluación 2025-2026 (tools/niveles_indice.py). "Bajo" no va en verde: no es "sin riesgo".
 export const LEVELS = {
-  bajo: { label: 'Bajo', color: '#64748b', badge: 'bg-slate-100 text-slate-800 border-slate-400', rain: 'hasta 0,1 mm', frequency: '1 de cada 80' },
-  medio: { label: 'Medio', color: '#d97706', badge: 'bg-amber-100 text-amber-900 border-amber-500', rain: 'más de 0,1 y hasta 1 mm', frequency: '1 de cada 11' },
-  alto: { label: 'Alto', color: '#b91c1c', badge: 'bg-red-100 text-red-900 border-red-600', rain: 'más de 1 mm', frequency: '1 de cada 5' },
+  bajo: { label: 'Bajo', color: '#64748b', badge: 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-400 dark:border-slate-500', rain: 'hasta 0,1 mm', frequency: '1 de cada 80' },
+  medio: { label: 'Medio', color: '#d97706', badge: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-100 border-amber-500 dark:border-amber-600', rain: 'más de 0,1 y hasta 1 mm', frequency: '1 de cada 11' },
+  alto: { label: 'Alto', color: '#b91c1c', badge: 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-100 border-red-600 dark:border-red-500', rain: 'más de 1 mm', frequency: '1 de cada 5' },
 };
 
 export const MESSAGES = {

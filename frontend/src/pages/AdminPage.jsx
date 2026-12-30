@@ -65,7 +65,7 @@ function AdminPage() {
     };
 
     const handleReject = async (userId) => {
-        if (window.confirm('¿Estás seguro de que quieres rechazar esta solicitud y degradar al usuario a rol normal?')) {
+        if (window.confirm('¿Seguro que querés rechazar esta solicitud y degradar al usuario a rol normal?')) {
             try {
                 await rejectUser(userId);
                 fetchUsers(); // Refresh users after action
@@ -76,7 +76,7 @@ function AdminPage() {
     };
 
     const handleSuspend = async (userId) => {
-        if (window.confirm('¿Estás seguro de que quieres suspender a este usuario? No podrá iniciar sesión.')) {
+        if (window.confirm('¿Seguro que querés suspender a este usuario? No podrá iniciar sesión.')) {
             try {
                 await suspendUser(userId);
                 fetchUsers();
@@ -125,45 +125,45 @@ function AdminPage() {
 
     const renderUserStatus = (user) => {
         if (user.is_suspended) {
-            return <span className="bg-red-200 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Suspendido</span>;
+            return <span className="bg-red-200 text-red-800 dark:text-red-200 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Suspendido</span>;
         }
         if (!user.is_verified) {
-            return <span className="bg-gray-200 text-gray-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Correo sin verificar</span>;
+            return <span className="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Correo sin verificar</span>;
         }
         if (isPendingRequest(user)) {
-            return <span className="bg-yellow-100 text-yellow-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Espera aprobación</span>;
+            return <span className="bg-yellow-100 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Espera aprobación</span>;
         }
-        return <span className="bg-green-100 text-green-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Activo</span>;
+        return <span className="bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-200 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Activo</span>;
     };
 
     const renderUserActions = (user) => {
         if (currentUser && currentUser.id === user.id) {
-            return <span className="text-xs text-gray-500">No se puede modificar a sí mismo</span>;
+            return <span className="text-xs text-gray-500 dark:text-gray-400">No se puede modificar a sí mismo</span>;
         }
 
         if (['admin', 'superadmin'].includes(user.role) && currentUser.role !== 'superadmin') {
-            return <span className="text-xs text-gray-500">Solo un Superadmin puede modificar a un Admin</span>;
+            return <span className="text-xs text-gray-500 dark:text-gray-400">Solo un Superadmin puede modificar a un Admin</span>;
         }
 
         return (
             <div className="flex items-center">
-                <button onClick={() => openDetailsModal(user)} className="text-indigo-600 hover:text-indigo-800 mr-3 text-sm font-semibold">Ver Detalles</button>
+                <button onClick={() => openDetailsModal(user)} className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 mr-3 text-sm font-semibold">Ver Detalles</button>
                 
                 {isPendingRequest(user) && (
-                    <button onClick={() => handleApprove(user.id)} className="text-green-600 hover:text-green-800 mr-3 text-sm font-semibold">Aprobar</button>
+                    <button onClick={() => handleApprove(user.id)} className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-200 mr-3 text-sm font-semibold">Aprobar</button>
                 )}
 
                 {![ 'user', 'admin', 'superadmin' ].includes(user.role) && (
-                    <button onClick={() => handleReject(user.id)} className="text-gray-600 hover:text-gray-800 mr-3 text-sm">Rechazar</button>
+                    <button onClick={() => handleReject(user.id)} className="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 mr-3 text-sm">Rechazar</button>
                 )}
 
                 {user.is_suspended ? (
-                    <button onClick={() => handleUnban(user.id)} className="text-green-600 hover:text-green-800 mr-3 text-sm font-semibold">Quitar Suspensión</button>
+                    <button onClick={() => handleUnban(user.id)} className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-200 mr-3 text-sm font-semibold">Quitar Suspensión</button>
                 ) : (
-                    <button onClick={() => handleSuspend(user.id)} className="text-red-600 hover:text-red-800 mr-3 text-sm">Suspender</button>
+                    <button onClick={() => handleSuspend(user.id)} className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 mr-3 text-sm">Suspender</button>
                 )}
                 
-                <button onClick={() => openChangeRoleModal(user)} className="text-blue-600 hover:text-blue-800 text-sm">Editar Rol</button>
+                <button onClick={() => openChangeRoleModal(user)} className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 text-sm">Editar Rol</button>
             </div>
         );
     };
@@ -196,7 +196,7 @@ function AdminPage() {
                             id="role-filter"
                             value={roleFilter}
                             onChange={(e) => setRoleFilter(e.target.value)}
-                            className="px-3 py-1 border rounded-md text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+                            className="px-3 py-1 border rounded-md text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 dark:border-gray-600"
                         >
                             <option value="all">Todos</option>
                             <option value="pending">Esperan aprobación ({pendingCount})</option>
@@ -227,7 +227,7 @@ function AdminPage() {
                                 </tr>
                             ) : error ? (
                                 <tr>
-                                    <td colSpan="5" className="text-center py-4 text-red-600">Error: {error}</td>
+                                    <td colSpan="5" className="text-center py-4 text-red-600 dark:text-red-400">Error: {error}</td>
                                 </tr>
                             ) : filteredUsers.map(user => (
                                 <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
@@ -255,7 +255,7 @@ function AdminPage() {
                 <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center">
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
                         <h3 className="text-lg font-bold mb-4">Cambiar Rol de {selectedUser?.name}</h3>
-                        <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} className="w-full px-3 py-2 border rounded-md mb-4 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100">
+                        <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} className="w-full px-3 py-2 border rounded-md mb-4 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 dark:border-gray-600">
                             <option value="user">Usuario</option>
                             <option value="admin">Administrador</option>
                             <option value="superadmin">Superadmin</option>
@@ -264,7 +264,7 @@ function AdminPage() {
                             <option value="cientifico_datos">Científico de Datos</option>
                         </select>
                         <div className="flex justify-end">
-                            <button onClick={() => setIsModalOpen(false)} className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded-md mr-2">Cancelar</button>
+                            <button onClick={() => setIsModalOpen(false)} className="bg-gray-300 hover:bg-gray-400 text-black dark:text-gray-100 px-4 py-2 rounded-md mr-2">Cancelar</button>
                             <button onClick={handleRoleChange} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">Guardar Cambios</button>
                         </div>
                     </div>

@@ -5,6 +5,15 @@
 @tailwind utilities;
 
 @layer base {
+  /* Campos, listas y barras de desplazamiento del navegador en tema oscuro */
+  .dark {
+    color-scheme: dark;
+  }
+
+  :where(.dark) :where(input, select, textarea):not([type='checkbox'], [type='radio']) {
+    background-color: theme('colors.gray.900');
+  }
+
   body {
     @apply bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;

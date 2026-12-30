@@ -25,7 +25,7 @@ export const getStormVariables = async ({ lat, lon }) => {
       headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
     });
   } catch {
-    throw new Error('No se pudo conectar con el servidor. Verifica tu conexión.');
+    throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || data.msg || 'No se pudo cargar el pronóstico.');

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { getSatelliteProduct } from '../../api/satellite';
+import SatelliteImage, { SATELLITE_RATIO, SatelliteTime } from './SatelliteImage';
 import { FaPlus, FaMinus, FaSyncAlt, FaDownload } from 'react-icons/fa'; // Importar iconos
 
 // 1. Definir los nuevos productos satelitales
@@ -17,6 +18,7 @@ function SatelliteViewer({ coords }) {
     const [selectedProduct, setSelectedProduct] = useState(SATELLITE_PRODUCTS[0].id);
     const [imageData, setImageData] = useState(null);
     const [legendData, setLegendData] = useState(null);
+    const [imageTime, setImageTime] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -28,12 +30,14 @@ function SatelliteViewer({ coords }) {
             setError(null);
             setImageData(null);
             setLegendData(null);
+            setImageTime(null);
             
             try {
                 // 3. Usar la nueva función de la API, pasando las coordenadas
                 const response = await getSatelliteProduct(selectedProduct, coords);
                 setImageData(response.image);
                 setLegendData(response.legend);
+                setImageTime(response.image_time);
             } catch (err) {
                 console.error("Error fetching satellite product:", err);
                 setError(err.message || 'No se pudo cargar la imagen satelital.');
@@ -57,16 +61,16 @@ function SatelliteViewer({ coords }) {
     };
 
     return (
-        <div className="bg-white text-gray-800 p-4 sm:p-6 rounded-lg shadow-md">
+        <div className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 p-4 sm:p-6 rounded-lg shadow-md">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 className="text-xl font-bold">Imagen satelital</h2>
                 <div className="flex items-center min-w-0 max-w-full">
-                    <label htmlFor="product-selector" className="mr-2 text-sm font-medium text-gray-700">Producto:</label>
+                    <label htmlFor="product-selector" className="mr-2 text-sm font-medium text-gray-700 dark:text-gray-200">Producto:</label>
                     <select
                         id="product-selector"
                         value={selectedProduct}
                         onChange={(e) => setSelectedProduct(e.target.value)}
-                        className="min-w-0 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="min-w-0 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                         disabled={loading}
                     >
                         {SATELLITE_PRODUCTS.map(product => (
@@ -76,15 +80,16 @@ function SatelliteViewer({ coords }) {
                 </div>
             </div>
 
-            <div className="relative aspect-square w-full bg-gray-200 text-gray-800 rounded-md flex items-center justify-center overflow-hidden">
+            <SatelliteTime iso={imageTime} />
+            <div style={{ aspectRatio: SATELLITE_RATIO }} className="relative mt-3 w-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-md flex items-center justify-center overflow-hidden">
                 {loading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white text-gray-800 bg-opacity-80 z-20">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 bg-opacity-80 z-20">
                         <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500"></div>
-                        <p className="mt-4 text-gray-600">Cargando imagen...</p>
+                        <p className="mt-4 text-gray-600 dark:text-gray-300">Cargando imagen...</p>
                     </div>
                 )}
                 {error && !loading && (
-                    <div className="text-center text-red-600 px-4 z-10">
+                    <div className="text-center text-red-600 dark:text-red-400 px-4 z-10">
                         <p className='font-semibold'>{error}</p>
                     </div>
                 )}
@@ -102,7 +107,7 @@ function SatelliteViewer({ coords }) {
                                     wrapperStyle={{ width: '100%', height: '100%' }}
                                     contentStyle={{ width: '100%', height: '100%' }}
                                 >
-                                    <img src={imageData} alt={`Imagen de satélite - ${selectedProduct}`} className="w-full h-full object-contain" />
+                                    <SatelliteImage src={imageData} alt={`Imagen de satélite - ${selectedProduct}`} />
                                 </TransformComponent>
 
                                 {/* 6. Controles de Zoom y Descarga */}
@@ -126,7 +131,7 @@ function SatelliteViewer({ coords }) {
                 )}
 
                 {!loading && !error && !imageData && (
-                     <div className="text-center text-gray-500">
+                     <div className="text-center text-gray-500 dark:text-gray-400">
                         <p>La imagen aparecerá aquí.</p>
                     </div>
                 )}
@@ -134,7 +139,7 @@ function SatelliteViewer({ coords }) {
 
             {legendData && (
                 <div className="mt-4">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Leyenda de Temperatura (°C)</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Leyenda de Temperatura (°C)</h3>
                     <img src={legendData} alt="Leyenda de la imagen" className="w-full rounded-md" />
                 </div>
             )}
