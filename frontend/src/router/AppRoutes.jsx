@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { toolsFor } from '../utils/roles';
 import LandingPage from '../pages/LandingPage';
 import DashboardPage from '../pages/DashboardPage';
 import LoginPage from '../pages/LoginPage';
@@ -16,32 +17,21 @@ import ContactPage from '../pages/ContactPage';
 function AppRoutes() {
   const { user } = useAuth();
 
-  const RoleBasedRedirect = () => {
-    if (!user) return <Navigate to="/" />;
-
-    switch (user.role) {
-      case 'admin':
-      case 'superadmin':
-        return <Navigate to="/admin" />;
-      case 'meteorologo':
-        return <Navigate to="/meteorologist-dashboard" />;
-      case 'defensa_civil':
-        return <Navigate to="/civil-defense-dashboard" />;
-      case 'cientifico_datos':
-        return <Navigate to="/data-scientist-dashboard" />;
-      default:
-        return <Navigate to="/dashboard" />;
-    }
-  };
+  // Todos entran al mismo tablero; las herramientas de cada rol están en el menú.
+  const home = <Navigate to="/dashboard" replace />;
+  const allowed = toolsFor(user).map((tool) => tool.path);
+  const toolRoute = (path, page) => (
+    <Route path={path} element={allowed.includes(path) ? page : <Navigate to={user ? '/dashboard' : '/login'} replace />} />
+  );
 
   return (
     <Routes>
       {/* Landing page for unauthenticated users, redirect for authenticated */}
-      <Route path="/" element={user ? <RoleBasedRedirect /> : <LandingPage />} />
+      <Route path="/" element={user ? home : <LandingPage />} />
 
       {/* Rutas de autenticación */}
-      <Route path="/register" element={!user ? <RegisterPage /> : <RoleBasedRedirect />} />
-      <Route path="/login" element={!user ? <LoginPage /> : <RoleBasedRedirect />} />
+      <Route path="/register" element={!user ? <RegisterPage /> : home} />
+      <Route path="/login" element={!user ? <LoginPage /> : home} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
 
       {/* Rutas públicas de información */}
@@ -50,22 +40,10 @@ function AppRoutes() {
       <Route path="/contacto" element={<ContactPage />} />
 
       {/* Rutas protegidas por rol */}
-      <Route
-        path="/admin"
-        element={user && ['admin', 'superadmin'].includes(user.role) ? <AdminPage /> : <Navigate to="/" />}
-      />
-      <Route
-        path="/meteorologist-dashboard"
-        element={user && ['meteorologo', 'superadmin'].includes(user.role) ? <MeteorologistDashboard /> : <Navigate to="/" />}
-      />
-      <Route
-        path="/civil-defense-dashboard"
-        element={user && ['defensa_civil', 'admin', 'superadmin'].includes(user.role) ? <CivilDefensePage /> : <Navigate to="/" />}
-      />
-      <Route
-        path="/data-scientist-dashboard"
-        element={user && ['cientifico_datos', 'admin', 'superadmin'].includes(user.role) ? <DataScientistDashboard /> : <Navigate to="/" />}
-      />
+      {toolRoute('/admin', <AdminPage />)}
+      {toolRoute('/meteorologist-dashboard', <MeteorologistDashboard />)}
+      {toolRoute('/civil-defense-dashboard', <CivilDefensePage />)}
+      {toolRoute('/data-scientist-dashboard', <DataScientistDashboard />)}
       <Route
         path="/dashboard"
         element={user ? <DashboardPage /> : <Navigate to="/login" />}
