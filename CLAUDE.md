@@ -42,7 +42,7 @@ venv/Scripts/python.exe -m pytest                   # tests en src/tests (SQLite
 # Frontend
 cd frontend && npm install && npm run dev           # Vite en :5173
 cd frontend && npx vite build
-cd frontend && npx eslint src/components/landing    # el resto de src tiene errores de lint previos
+cd frontend && npm run lint
 
 # Assets de la landing (estadísticas, mapa, imágenes GOES) desde data/
 venv/Scripts/python.exe tools/build_landing_assets.py
@@ -57,7 +57,7 @@ venv/Scripts/python.exe tools/build_contorno_satelite.py
 pip install -r requirements-hackathon.txt && python tools/check_earthdata.py
 ```
 
-Jest está configurado pero no instalado (no figura en `package.json`), así que los tests del frontend no corren.
+El workflow `pruebas.yml` corre pytest, lint y build en cada PR. El frontend no tiene tests unitarios.
 
 ## Forma de trabajo
 
