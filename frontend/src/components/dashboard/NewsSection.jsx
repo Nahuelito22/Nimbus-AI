@@ -23,6 +23,8 @@ const NewsSection = () => {
     getNews();
   }, []);
 
+  const formatDate = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : null;
+
   const NewsItem = ({ article }) => (
     <div className="border-b pb-4">
       <h3 className="font-bold text-lg mb-2">{article.titulo}</h3>
@@ -30,6 +32,7 @@ const NewsSection = () => {
       <a href={article.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline text-sm font-semibold">
         Leer más en {article.fuente}
       </a>
+      {formatDate(article.fecha) && <span className="ml-2 text-sm text-gray-500">{formatDate(article.fecha)}</span>}
     </div>
   );
 
@@ -40,7 +43,7 @@ const NewsSection = () => {
         {loading && <p>Cargando noticias...</p>}
         {error && <p className="text-red-500">{error}</p>}
         {!loading && !error && news.length === 0 && (
-          <p>No hay noticias disponibles en este momento.</p>
+          <p>No hay noticias meteorológicas recientes de Mendoza.</p>
         )}
         {!loading && !error && news.map((article, index) => (
           <NewsItem key={index} article={article} />
