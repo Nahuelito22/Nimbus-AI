@@ -1,7 +1,35 @@
+import time
+
+import requests
 import sib_api_v3_sdk
 from sib_api_v3_sdk.rest import ApiException
 from flask import current_app
 from src.services.logger import app_logger
+
+URL_ESTADO = "https://api.brevo.com/v3/smtp/templates"
+SEGUNDOS_CACHE_ESTADO = 600
+_estado = {"valor": None, "vence": 0.0}
+
+
+def olvidar_estado_del_correo():
+    _estado.update(valor=None, vence=0.0)
+
+
+def estado_del_correo():
+    """True si Brevo acepta la clave, False si la rechaza o falta configurarla, None si no se pudo saber."""
+    api_key = current_app.config.get('BREVO_API_KEY')
+    if not api_key or not current_app.config.get('BREVO_DEFAULT_SENDER'):
+        return False
+    if time.monotonic() < _estado["vence"]:
+        return _estado["valor"]
+    try:
+        codigo = requests.get(URL_ESTADO, params={"limit": 1}, headers={"api-key": api_key}, timeout=10).status_code
+        valor = {200: True, 401: False}.get(codigo)
+    except requests.RequestException:
+        valor = None
+    _estado.update(valor=valor, vence=time.monotonic() + SEGUNDOS_CACHE_ESTADO)
+    return valor
+
 
 def send_verification_email(user_email, verification_code):
     """

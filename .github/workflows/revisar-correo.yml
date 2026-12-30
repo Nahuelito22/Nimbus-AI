@@ -1,0 +1,31 @@
+# Avisa si Brevo deja de aceptar la clave con la que se envían los códigos de registro.
+# Las claves de Brevo vencen a los 90 días sin uso o en la fecha elegida al crearlas.
+# Va aparte del registro del índice porque tiene que correr todo el año.
+name: Revisión del correo de registro
+
+on:
+  schedule:  # UTC, lunes
+    - cron: '41 13 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Consultar el estado del correo
+        run: |
+          for i in $(seq 1 10); do
+            r=$(curl -sS -m 60 https://nahuelito22-nimbus-backend.hf.space/api/health/correo || true)
+            echo "Intento $i: ${r:0:200}"
+            if jq -e '.correo == true' >/dev/null 2>&1 <<<"$r"; then exit 0; fi
+            if jq -e '.correo == false' >/dev/null 2>&1 <<<"$r"; then
+              echo "::error::Brevo rechaza la clave o falta configurarla: los registros nuevos no reciben el código. Generar otra y cargarla en BREVO_API_KEY."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::No se pudo comprobar el correo de registro"
+          exit 1
