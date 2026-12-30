@@ -30,17 +30,8 @@ export const generateReport = async (lat, lon) => {
         const link = document.createElement('a');
         link.href = url;
         
-        // Extraer el nombre del archivo de los encabezados de respuesta
-        const contentDisposition = response.headers.get('content-disposition');
-        let fileName = 'reporte.pdf'; // Nombre por defecto
-        if (contentDisposition) {
-            const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
-            if (fileNameMatch && fileNameMatch.length === 2) {
-                fileName = fileNameMatch[1];
-            }
-        }
-        
-        link.setAttribute('download', fileName);
+        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Mendoza' });
+        link.setAttribute('download', `reporte-nimbus-${today}.pdf`);
         
         // Añadir, simular clic y remover el enlace
         document.body.appendChild(link);

@@ -1,199 +1,166 @@
+"""Reporte PDF de la vista de Meteorología: variables de tormenta e imagen satelital de un punto."""
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from fpdf import FPDF
-from datetime import datetime
-import io
-import os
 
-# --- Colores y Fuentes (Mantenemos los originales) ---
-NIMBUS_BLUE = (37, 99, 235)
-HEADER_GRAY = (243, 244, 246)
-# Un gris más claro para filas alternas, mejora la legibilidad
-ALTERNATE_ROW_GRAY = (249, 250, 251) 
+MENDOZA = timezone(timedelta(hours=-3))
+DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+HORAS_EN_TABLA = 24
+AZUL, GRIS, FONDO, BORDE = (0, 98, 118), (75, 85, 99), (243, 244, 246), (209, 213, 219)
+# Contorno de la provincia, generado por tools/build_contorno_satelite.py
+CONTORNO = json.loads((Path(__file__).parent / "contorno_mendoza.json").read_text(encoding="utf-8"))
 
-class PDF(FPDF):
+# (clave, título, unidad, decimales)
+COLUMNAS = (
+    ("temperatura", "Temp.", "°C", 0), ("humedad", "Humedad", "%", 0), ("viento", "Viento", "m/s", 1),
+    ("lluvia", "Lluvia", "mm", 1), ("cape", "CAPE", "J/kg", 0), ("inhibicion", "CIN", "J/kg", 0),
+    ("lifted_index", "Lifted I.", "K", 1), ("cortante", "Cortante", "m/s", 1), ("isoterma_0", "Isot. 0 °C", "m", 0),
+)
+
+
+def numero(valor, decimales=0):
+    if valor is None:
+        return "-"
+    texto = f"{valor:,.{decimales}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+    return texto[1:] if texto.startswith("-") and not texto.strip("-0,.") else texto
+
+
+def nombre_del_dia(fecha):
+    d = datetime.fromisoformat(fecha)
+    return f"{DIAS[d.weekday()]} {d.day}/{d.month}"
+
+
+def resumen_por_dia(horas):
+    """Una fila por día con los extremos de las horas pronosticadas."""
+    dias = {}
+    for h in horas:
+        dias.setdefault(h["hora"][:10], []).append(h)
+
+    def extremo(funcion, filas, clave):
+        valores = [f[clave] for f in filas if f[clave] is not None]
+        return funcion(valores) if valores else None
+
+    return [{
+        "dia": nombre_del_dia(fecha),
+        "desde": filas[0]["hora"][11:13], "hasta": filas[-1]["hora"][11:13],
+        "minima": extremo(min, filas, "temperatura"), "maxima": extremo(max, filas, "temperatura"),
+        "lluvia": extremo(sum, filas, "lluvia"), "cape": extremo(max, filas, "cape"),
+        "cortante": extremo(max, filas, "cortante"), "isoterma": extremo(min, filas, "isoterma_0"),
+    } for fecha, filas in dias.items()]
+
+
+class Reporte(FPDF):
     def __init__(self):
         super().__init__()
-        # --- CAMBIO: Márgenes más generosos para un look más limpio ---
-        self.set_margins(15, 20, 15) # Izquierdo, Superior, Derecho
-
-    def header(self):
-        # --- CAMBIO: Header más moderno y centrado ---
-        self.set_font('Helvetica', 'B', 20) # Usamos Helvetica, se ve más limpia
-        self.set_text_color(*NIMBUS_BLUE)
-        self.cell(0, 15, 'Reporte Meteorológico - Nimbus AI', 0, 1, 'C') # Título centrado
-        self.set_text_color(0, 0, 0)
-        self.ln(10) # Espacio después del header
+        self.set_margins(15, 14, 15)
+        self.set_auto_page_break(True, margin=18)
+        self.set_draw_color(*BORDE)
 
     def footer(self):
-        self.set_y(-15)
-        # --- CAMBIO: Añadimos una línea superior para separar el contenido ---
-        self.set_draw_color(200, 200, 200)
-        self.line(15, self.y, self.w - 15, self.y)
-        
-        self.set_font('Helvetica', 'I', 8)
-        self.set_text_color(128, 128, 128)
-        self.cell(0, 10, f'Página {self.page_no()}', 0, 0, 'C')
+        self.set_y(-14)
+        self.set_font("Helvetica", "", 8)
+        self.set_text_color(*GRIS)
+        self.cell(0, 5, f"Prototipo de investigación: no es una alerta. Para alertas oficiales, Servicio Meteorológico Nacional.   Página {self.page_no()}", align="C")
 
-    def section_title(self, title):
-        # --- CAMBIO: Títulos de sección más destacados ---
-        self.set_font('Helvetica', 'B', 14)
-        self.set_text_color(*NIMBUS_BLUE)
-        self.cell(0, 12, title, 0, 1, 'L')
-        self.set_text_color(0, 0, 0)
-        self.ln(5) # Un poco más de espacio después del título
+    def titulo(self, texto):
+        self.set_font("Helvetica", "B", 13)
+        self.set_text_color(*AZUL)
+        self.cell(0, 8, texto, new_x="LMARGIN", new_y="NEXT")
 
-def generate_report_pdf(weather_data, image_path):
-    pdf = PDF()
+    def parrafo(self, texto, ancho=0):
+        self.set_font("Helvetica", "", 9)
+        self.set_text_color(*GRIS)
+        self.multi_cell(ancho, 4.6, texto, align="L", new_x="LEFT", new_y="NEXT")
+
+    def tabla(self, encabezados, filas, anchos, alto):
+        def linea(valores, negrita, fondo):
+            self.set_font("Helvetica", "B" if negrita else "", 8.5)
+            self.set_text_color(17, 24, 39)
+            self.set_fill_color(*FONDO)
+            for i, (valor, ancho) in enumerate(zip(valores, anchos)):
+                self.cell(ancho, alto, valor, align="R" if i else "L", fill=fondo)
+            self.ln(alto)
+        for i, encabezado in enumerate(encabezados):
+            linea(encabezado, i == 0, True)
+        for i, fila in enumerate(filas):
+            linea(fila, False, i % 2 == 1)
+
+
+def _dibujar_imagen(pdf, ruta, x, y, ancho):
+    """Imagen satelital con el contorno de la provincia y las ciudades. Devuelve el alto."""
+    escala = ancho / CONTORNO["ancho"]
+    alto = CONTORNO["alto"] * escala
+    pdf.image(str(ruta), x=x, y=y, w=ancho, h=alto)
+    with pdf.rect_clip(x, y, ancho, alto):
+        pdf.set_draw_color(17, 24, 39)
+        pdf.set_line_width(0.3)
+        pdf.polygon([(x + px * escala, y + py * escala) for px, py in CONTORNO["provincia"]], style="D")
+        pdf.set_fill_color(17, 24, 39)
+        pdf.set_text_color(17, 24, 39)
+        pdf.set_font("Helvetica", "B", 7.5)
+        for ciudad in CONTORNO["ciudades"]:
+            cx, cy = x + ciudad["x"] * escala, y + ciudad["y"] * escala
+            pdf.ellipse(cx - 0.7, cy - 0.7, 1.4, 1.4, style="F")
+            pdf.text(cx + 1.8, cy + 1, ciudad["name"])
+    pdf.set_draw_color(*BORDE)
+    pdf.set_line_width(0.2)
+    return alto
+
+
+def generate_report_pdf(lat, lon, horas, image_path=None, image_time=None, ahora=None):
+    ahora = (ahora or datetime.now(timezone.utc)).astimezone(MENDOZA)
+    pdf = Reporte()
+    pdf.set_title("Nimbus - Reporte meteorológico")
     pdf.add_page()
-    pdf.set_auto_page_break(auto=True, margin=25)
-    
-    # --- Título y Metadatos ---
-    pdf.set_font('Helvetica', 'B', 16)
-    pdf.cell(0, 10, f"Reporte para Ubicación ({weather_data.get('latitude', 'N/A'):.4f}, {weather_data.get('longitude', 'N/A'):.4f})", 0, 1, 'C')
-    pdf.set_font('Helvetica', '', 11)
-    pdf.cell(0, 8, f"Fecha de Generación: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC", 0, 1, 'C')
-    pdf.ln(15)
 
-    # --- Sección de Imagen Satelital ---
-    pdf.section_title('Imagen Satelital (Banda 13)')
-    if image_path and os.path.exists(image_path):
-        pdf.set_draw_color(150, 150, 150)
-        x_center = (pdf.w - pdf.l_margin - pdf.r_margin) / 2 + pdf.l_margin
-        img_width = 180
-        try:
-            from PIL import Image
-            with Image.open(image_path) as img:
-                w, h = img.size
-            aspect_ratio = h / w
-            img_height = img_width * aspect_ratio
-            pdf.image(image_path, x=x_center - img_width/2, y=pdf.get_y(), w=img_width)
-            pdf.ln(img_height + 10)
-        except Exception:
-            pdf.image(image_path, x=x_center - img_width/2, y=pdf.get_y(), w=img_width)
-            pdf.ln(130)
+    pdf.set_font("Helvetica", "B", 19)
+    pdf.set_text_color(*AZUL)
+    pdf.cell(0, 9, "Nimbus - Reporte meteorológico", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "", 10.5)
+    pdf.set_text_color(17, 24, 39)
+    pdf.cell(0, 6, f"Punto: latitud {numero(lat, 2)}, longitud {numero(lon, 2)}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Generado el {ahora:%d/%m/%Y a las %H:%M}, hora de Mendoza", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
+
+    pdf.titulo(f"Resumen de las próximas {len(horas)} horas")
+    pdf.tabla(
+        [("Día", "Horas", "Mínima", "Máxima", "Lluvia", "CAPE máx.", "Cortante máx.", "Isot. 0 °C mín."),
+         ("", "", "°C", "°C", "mm", "J/kg", "m/s", "m")],
+        [(d["dia"], f"{d['desde']} a {d['hasta']}", numero(d["minima"]), numero(d["maxima"]), numero(d["lluvia"], 1),
+          numero(d["cape"]), numero(d["cortante"], 1), numero(d["isoterma"])) for d in resumen_por_dia(horas)],
+        (32, 18, 17, 17, 17, 23, 27, 29), 6)
+    pdf.ln(5)
+
+    pdf.titulo("Imagen satelital GOES-19, banda 13 infrarroja")
+    if image_path:
+        if image_time:
+            tomada = datetime.fromisoformat(image_time.replace("Z", "+00:00")).astimezone(MENDOZA)
+            pdf.parrafo(f"Tomada el {tomada:%d/%m/%Y a las %H:%M}, hora de Mendoza.")
+        pdf.ln(1)
+        y = pdf.get_y()
+        alto = _dibujar_imagen(pdf, image_path, pdf.l_margin, y, 118)
+        pdf.set_xy(pdf.l_margin + 124, y)
+        pdf.parrafo("Muestra la temperatura de las nubes o, si está despejado, la del suelo.\n\n"
+                    "Lo más oscuro es lo más frío: suelen ser nubes altas. La escala va de -80 °C (negro) a 40 °C (amarillo claro).\n\n"
+                    "El círculo verde marca el punto del reporte, si cae dentro de la imagen.", 56)
+        pdf.set_xy(pdf.l_margin, y + alto + 4)
     else:
-        pdf.set_font('Helvetica', 'I', 10)
-        pdf.cell(0, 10, 'No se pudo generar o encontrar la imagen satelital.', 0, 1, 'L')
-        pdf.ln(5)
+        pdf.parrafo("La imagen no estaba disponible al generar el reporte.")
 
-        # --- Sección de Datos Diarios (CORREGIDO Y SIMPLIFICADO) ---
-    daily_data = weather_data.get('daily', {})
-    if daily_data:
-        # --- CORRECCIÓN: Calcular la altura total de la sección antes de dibujarla ---
-        items = list(daily_data.items())
-        num_rows = (len(items) + 1) // 2
-        row_height = 9
-        section_title_height = 12 + 5
-        table_height = num_rows * row_height
-        total_section_height = section_title_height + table_height + 15
-
-        # Verificar si la sección cabe en la página actual
-        if pdf.get_y() + total_section_height > pdf.page_break_trigger:
-            pdf.add_page()
-
-        # Ahora dibujamos la sección con la seguridad de que no se cortará
-        pdf.section_title('Resumen de Datos Diarios')
-        
-        # --- NUEVA LÓGICA: Definimos los anchos aquí para que sea fácil modificarlos ---
-        label_width = 65  # Ancho para la etiqueta (ej: "Time:")
-        value_width = 25  # Ancho para el valor (ej: "2025-10-25")
-        space_between_columns = 15 # <--- AQUÍ CONTROLAS EL ESPACIO ENTRE COLUMNAS
-        
-        # Calculamos la posición X de la segunda columna
-        col1_x = pdf.l_margin
-        col2_x = col1_x + label_width + value_width + space_between_columns
-
-        is_fill = False
-        for i in range(0, len(items), 2):
-            y_start = pdf.get_y() # Guardamos la posición Y de la fila
-            
-            # Color de fondo para la fila
-            pdf.set_fill_color(*ALTERNATE_ROW_GRAY) if is_fill else pdf.set_fill_color(255, 255, 255)
-
-            # --- Dibujamos la Primera Columna (Etiqueta + Valor) ---
-            pdf.set_font('Helvetica', 'B', 10)
-            pdf.set_xy(col1_x, y_start) # Posicionamos el cursor
-            pdf.cell(label_width, row_height, f"{items[i][0].replace('_', ' ').title()}:", 0, 0, 'L', fill=is_fill)
-            pdf.set_font('Helvetica', '', 10)
-            display_value1 = str(items[i][1][0]) if isinstance(items[i][1], list) and items[i][1] else str(items[i][1])
-            pdf.cell(value_width, row_height, display_value1, 0, 0, 'L', fill=is_fill)
-
-            # --- Dibujamos la Segunda Columna (si existe) ---
-            if i + 1 < len(items):
-                pdf.set_font('Helvetica', 'B', 10)
-                pdf.set_xy(col2_x, y_start) # Reposicionamos el cursor para la segunda columna
-                pdf.cell(label_width, row_height, f"{items[i+1][0].replace('_', ' ').title()}:", 0, 0, 'L', fill=is_fill)
-                pdf.set_font('Helvetica', '', 10)
-                display_value2 = str(items[i+1][1][0]) if isinstance(items[i+1][1], list) and items[i+1][1] else str(items[i+1][1])
-                pdf.cell(value_width, row_height, display_value2, 0, 0, 'L', fill=is_fill)
-            
-            # Movemos el cursor hacia abajo para la siguiente fila
-            pdf.set_y(y_start + row_height)
-            is_fill = not is_fill
-            
-        pdf.ln(15) # Espacio final de la sección
-    else:
-        pdf.cell(0, 8, 'No hay datos diarios disponibles.', 0, 1, 'L')
-        pdf.ln(15)
-
-    # --- Sección de Datos Horarios ---
-    # Esta sección ya está en una nueva página, pero añadimos la misma lógica por si acaso
-    hourly_data = weather_data.get('hourly', {})
-    if hourly_data:
-        # Calcular altura de la tabla horaria
-        headers = ['Hora', 'Temp. (C)', 'Humedad Rel. (%)', 'Presión (hPa)', 'Punto de Rocío (C)']
-        row_height = 10
-        limit = min(12, len(hourly_data['time']))
-        section_title_height = 12 + 5
-        header_height = row_height + 3 # Altura del encabezado + línea separadora
-        table_height = limit * row_height
-        total_section_height = section_title_height + header_height + table_height
-
-        if pdf.get_y() + total_section_height > pdf.page_break_trigger:
-            pdf.add_page()
-
-        pdf.section_title('Muestra de Datos por Hora (primeras 12 horas)')
-        
-        widths = [35, 35, 40, 40, 40]
-
-        def draw_table_header():
-            pdf.set_font('Helvetica', 'B', 10)
-            pdf.set_fill_color(*HEADER_GRAY)
-            pdf.set_text_color(0, 0, 0)
-            for i, header in enumerate(headers):
-                pdf.cell(widths[i], row_height, header, 0, 0, 'C', fill=True)
-            pdf.ln(row_height)
-            pdf.set_draw_color(*HEADER_GRAY)
-            pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
-            pdf.ln(3)
-            pdf.set_font('Helvetica', '', 9)
-
-        draw_table_header()
-
-        for i in range(limit):
-            if pdf.get_y() + row_height > pdf.page_break_trigger:
-                pdf.add_page()
-                draw_table_header()
-
-            is_fill = i % 2 == 0
-            pdf.set_fill_color(*ALTERNATE_ROW_GRAY) if is_fill else pdf.set_fill_color(255, 255, 255)
-            
-            time_str = hourly_data['time'][i].split('T')[1]
-            temp = hourly_data.get('temperature_2m', ['N/A'])[i]
-            humidity = hourly_data.get('relative_humidity_2m', ['N/A'])[i]
-            pressure = hourly_data.get('pressure_msl', ['N/A'])[i]
-            dew_point = hourly_data.get('dew_point_2m', ['N/A'])[i]
-            
-            pdf.set_x(pdf.l_margin)
-            pdf.cell(widths[0], row_height, str(time_str), 0, 0, 'C', fill=is_fill)
-            pdf.cell(widths[1], row_height, str(temp), 0, 0, 'C', fill=is_fill)
-            pdf.cell(widths[2], row_height, str(humidity), 0, 0, 'C', fill=is_fill)
-            pdf.cell(widths[3], row_height, str(pressure), 0, 0, 'C', fill=is_fill)
-            pdf.cell(widths[4], row_height, str(dew_point), 0, 1, 'C', fill=is_fill)
-    else:
-        pdf.cell(0, 8, 'No hay datos horarios disponibles.', 0, 1, 'L')
-
-    # --- Guardar en memoria ---
-    pdf_buffer = io.BytesIO()
-    pdf.output(pdf_buffer)
-    pdf_buffer.seek(0)
-    return pdf_buffer.getvalue()
+    pdf.add_page()
+    en_tabla = horas[:HORAS_EN_TABLA]
+    pdf.titulo(f"Pronóstico por hora, próximas {len(en_tabla)} horas")
+    filas = [(f"{nombre_del_dia(h['hora'][:10]).split()[0][:3]} {h['hora'][11:13]} h",
+              *(numero(h[clave], dec) for clave, _, _, dec in COLUMNAS)) for h in en_tabla]
+    pdf.tabla([("Hora", *(c[1] for c in COLUMNAS)), ("", *(c[2] for c in COLUMNAS))], filas, (18, *([18] * 9)), 6.2)
+    pdf.ln(5)
+    pdf.titulo("Cómo leerlo")
+    pdf.parrafo(
+        "CAPE: energía disponible para que el aire suba.   CIN: energía que lo frena.\n"
+        "Lifted Index: inestabilidad; los valores negativos indican aire inestable.\n"
+        "Cortante: cambio del viento entre 10 m y 500 hPa.   Isoterma de 0 °C: altura a la que se congela el agua.\n\n"
+        "Pronóstico de Open-Meteo (CC BY 4.0). Imagen: NOAA. Estas variables ayudan a entender el ambiente: en la evaluación "
+        "de Nimbus no mejoraron de forma demostrable a la lluvia pronosticada para anticipar granizo.")
+    return bytes(pdf.output())

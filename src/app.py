@@ -34,7 +34,7 @@ from flask_migrate import Migrate
 from src.services.clima import get_clima
 from src.services.news_service import get_news_safe
 from src.services.meteo import get_weather_by_coords, get_clima_by_ip, get_clima_ciudad
-from src.services.orchestration import get_hail_prediction, get_dashboard_weather
+from src.services.orchestration import get_hail_prediction
 from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images, read_scan_time
 from src.services.email_service import estado_del_correo, send_verification_email
 from src.database import db  # Importar db desde nuestro archivo database.py
@@ -742,73 +742,52 @@ def satellite_product():
         app_logger.error(f"Error general en satellite_product: {str(e)}")
         return jsonify({"error": f"Error general: {str(e)}"}), 500
 
+def _punto_pedido():
+    """(lat, lon) de la consulta, o None si faltan o no son válidos."""
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return lat, lon
+
 @app.route('/api/meteorologist/generate-report', methods=['GET'])
 @professional_required()
 def generate_report():
-    """
-    Genera y devuelve un reporte en PDF con datos meteorológicos y satelitales.
-    """
-    lat = request.args.get('lat')
-    lon = request.args.get('lon')
-
-    if not lat or not lon:
-        return jsonify({"error": "Se requieren los parámetros 'lat' y 'lon'"}), 400
-
+    """Reporte en PDF con las variables de tormenta y la imagen satelital de un punto."""
+    punto = _punto_pedido()
+    if not punto:
+        return jsonify({"error": "Se requieren 'lat' y 'lon' válidos"}), 400
+    lat, lon = punto
     try:
-        # 1. Obtener datos meteorológicos
-        weather_data = get_dashboard_weather(float(lat), float(lon))
-        if 'error' in weather_data:
-            return jsonify(weather_data), 500
-
-        # 2. Obtener la imagen satelital (usamos la banda 13 por defecto)
-        image_result = get_latest_goes_product(
-            product_id='band_13', 
-            force_refresh=False,
-            user_lat=float(lat),
-            user_lon=float(lon)
-        )
-        image_path = None
-        if 'error' not in image_result:
-            # Construir la ruta absoluta a la imagen
-            image_filename = image_result["url"].split('/')[-1]
-            possible_paths = [
-                os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'static', 'radar_images')),
-                os.path.abspath(os.path.join(os.path.dirname(__file__), 'static', 'radar_images')),
-            ]
-            for path_dir in possible_paths:
-                path = os.path.join(path_dir, image_filename)
-                if os.path.exists(path):
-                    image_path = path
-                    break
-        
-        # 3. Generar el PDF
-        try:
-            pdf_bytes = generate_report_pdf(weather_data, image_path)
-        finally:
-            discard_located_images(image_path)
-        
-        # 4. Enviar el archivo PDF
-        return send_file(
-            io.BytesIO(pdf_bytes),
-            mimetype='application/pdf',
-            as_attachment=True,
-            download_name=f'reporte_nimbus_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
-        )
-
+        horas = variables_de_tormenta(lat, lon)["horas"]
     except Exception as e:
-        app_logger.error(f"Error al generar el reporte PDF: {str(e)}")
-        return jsonify({"error": f"No se pudo generar el reporte: {str(e)}"}), 500
+        app_logger.error(f"Error en generate_report (pronóstico): {type(e).__name__}")
+        return jsonify({"error": "El pronóstico no está disponible en este momento."}), 502
+
+    image_path = None
+    try:
+        image_result = get_latest_goes_product(product_id='band_13', user_lat=lat, user_lon=lon)
+        if 'error' not in image_result:  # Sin imagen el reporte sale igual
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'radar_images', os.path.basename(image_result["url"]))
+            image_path = path if os.path.exists(path) else None
+        pdf_bytes = generate_report_pdf(lat, lon, horas, image_path, read_scan_time(image_path) if image_path else None)
+    except Exception as e:
+        app_logger.error(f"Error al generar el reporte PDF: {type(e).__name__}: {e}")
+        return jsonify({"error": "No se pudo generar el reporte. Probá de nuevo en unos minutos."}), 500
+    finally:
+        discard_located_images(image_path)
+
+    return send_file(io.BytesIO(pdf_bytes), mimetype='application/pdf', as_attachment=True, download_name='reporte-nimbus.pdf')
 
 @app.route('/api/meteorologist/storm-variables', methods=['GET'])
 @professional_required()
 def storm_variables():
     """Pronóstico horario de variables de tormenta para un punto."""
-    lat = request.args.get('lat', type=float)
-    lon = request.args.get('lon', type=float)
-    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+    punto = _punto_pedido()
+    if not punto:
         return jsonify({"error": "Se requieren 'lat' y 'lon' válidos"}), 400
     try:
-        return jsonify(variables_de_tormenta(lat, lon))
+        return jsonify(variables_de_tormenta(*punto))
     except Exception as e:
         app_logger.error(f"Error en storm_variables: {type(e).__name__}")
         return jsonify({"error": "El pronóstico no está disponible en este momento."}), 502
