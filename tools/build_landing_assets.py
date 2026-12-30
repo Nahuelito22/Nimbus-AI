@@ -20,7 +20,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATASET = os.path.join(ROOT, "data", "processed", "dataset_final_enriquecido.csv")
+DATASET = os.path.join(ROOT, "data", "processed", "dataset_final_corregido.csv.gz")
 GEOJSON = os.path.join(ROOT, "data", "raw", "departamentos-mendoza.json")
 SAMPLES = os.path.join(ROOT, "data", "raw", "imagenes_satelitales_muestra")
 OUT_JS = os.path.join(ROOT, "frontend", "src", "components", "landing", "data", "landingData.js")
@@ -66,7 +66,8 @@ def _path(geom):
 
 
 def build_stats():
-    df = pd.read_csv(DATASET, parse_dates=["date"])
+    df = pd.read_csv(DATASET, parse_dates=["date"], low_memory=False)
+    df = df[df.etiqueta_dudosa == 0]
     pos = df[df.granizo == 1]
     fechas = pos.drop_duplicates("date")
 
@@ -153,8 +154,8 @@ def main():
     stats = build_stats()
     stats["mapa"] = build_map()
     stats["goes"] = {
-        "granizo": {**render_goes(os.path.join(SAMPLES, "2017-03-25_granizo", "2017-03-25_2000_UTC_C13.nc"), "goes_2017-03-25.jpg"),
-                    "fecha": "25/03/2017", "hora": "20:00 UTC"},
+        "granizo": {**render_goes(os.path.join(SAMPLES, "2018-02-16_granizo", "2018-02-16_2100_UTC_C13.nc"), "goes_2018-02-16.jpg"),
+                    "fecha": "16/02/2018", "hora": "21:00 UTC"},
         "sinGranizo": {**render_goes(os.path.join(SAMPLES, "2017-09-09_no_granizo", "2017-09-09_2000_UTC_C13.nc"), "goes_2017-09-09.jpg"),
                        "fecha": "09/09/2017", "hora": "20:00 UTC"},
     }

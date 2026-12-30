@@ -16,7 +16,7 @@ El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y 
 ## Datos
 
 - `data/processed/dataset_final_enriquecido.csv`: 37.399 días-estación, 5 estaciones NOAA, 2000–2024; 95 filas con granizo (86 fechas). Las etiquetas salen de noticias y TuTiempo, así que un día sin reporte **no** es un día sin granizo.
-- `data/processed/dataset_final_corregido.csv.gz`: **usar este para modelar**. Corrige 21 etiquetas mal cargadas del anterior (detalle y fuentes en `data/raw/correcciones_etiquetas.csv`, se genera con `tools/corregir_etiquetas.py`). Excluir siempre las filas con `etiqueta_dudosa == 1`. V3 y la landing usan las etiquetas originales.
+- `data/processed/dataset_final_corregido.csv.gz`: **usar este para modelar**. Corrige 21 etiquetas mal cargadas del anterior (detalle y fuentes en `data/raw/correcciones_etiquetas.csv`, se genera con `tools/corregir_etiquetas.py`). Excluir siempre las filas con `etiqueta_dudosa == 1`. V3 usa las etiquetas originales; la landing, las corregidas y sin las dudosas.
 - `data/processed/era5_tormenta_diario.csv.gz`: CAPE, cortante, isoterma 0 °C, etc. por día y estación, 2000–06/2026. Se genera con `tools/descargar_era5.py` (entorno aparte, `requirements-era5.txt`).
 - `data/raw/eventos_granizo_2025_2026.csv`: 58 positivos con fuente, más los dudosos. Búsqueda más exhaustiva que la de 2000–2024, así que las precisiones no son comparables.
 - `data/processed/gefs_dia_anterior.csv.gz`: pronósticos GEFS del día anterior para 636 fechas de noviembre a marzo, 2000–2019. Es una muestra de casos y controles: usar siempre la columna `peso`. Se genera con `tools/descargar_gefs.py`. La vara a superar es la lluvia pronosticada sola (ROC-AUC 0,825).

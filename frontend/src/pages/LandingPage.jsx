@@ -1,5 +1,6 @@
 import React from 'react';
 import HeroSection from '../components/landing/HeroSection';
+import TomorrowSection from '../components/landing/TomorrowSection';
 import ProblemSection from '../components/landing/ProblemSection';
 import SatelliteSection from '../components/landing/SatelliteSection';
 import DataSection from '../components/landing/DataSection';
@@ -12,6 +13,7 @@ function LandingPage() {
   return (
     <div className="landing">
       <HeroSection />
+      <TomorrowSection />
       <ProblemSection />
       <SatelliteSection />
       <DataSection />
