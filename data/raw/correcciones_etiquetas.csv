@@ -1,0 +1,36 @@
+accion,fecha_cargada,estacion_cargada,fecha_corregida,estacion_corregida,motivo,fuente
+mover,2005-02-16,"MENDOZA AERO, AR",2005-02-14,"MENDOZA AERO, AR","Nota del miércoles 16: ""el pasado lunes""",eluniverso.com
+mover,2015-09-25,"MENDOZA AERO, AR",2015-09-24,"MENDOZA AERO, AR","Nota del 25: ""ayer a la tarde""",infobae.com
+mover,2016-03-01,"MENDOZA AERO, AR",2016-02-29,"MENDOZA AERO, AR","Notas del 1/3: tormenta de ""anoche""",mendoza.gov.ar; unidiversidad.com.ar
+mover,2017-02-02,"MALARGUE, AR",2017-02-01,"MALARGUE, AR","Nota del 2/2: ""en la jornada de ayer"", El Sosneado",malargueadiario.com
+mover,2018-12-29,"SAN RAFAEL, AR",2018-12-28,"SAN RAFAEL, AR","Nota del 29: ""ayer por la tarde""",losandes.com.ar; diariodecuyo.com.ar
+mover,2020-11-23,"MALARGUE, AR",2020-11-22,"MALARGUE, AR","Nota del 23: ""ayer en la tarde""",malargueadiario.com
+mover,2021-04-02,"MALARGUE, AR",2021-04-01,"MALARGUE, AR","Nota del 2/4: ""anoche""; otra: ""este jueves"" 19:30",malargueadiario.com; diariojornada.com.ar
+mover,2021-11-10,"MALARGUE, AR",2021-11-09,"MALARGUE, AR","Nota del 10: ""20:20 de ayer""",malargueadiario.com
+mover,2022-12-22,"SAN MARTIN, AR",2022-12-21,"SAN MARTIN, AR","Nota del 22 a las 9:14: ""anoche""",meganoticiasmendoza.ar
+mover,2024-12-18,"SAN MARTIN, AR",2024-12-17,"SAN MARTIN, AR","""Este martes en la noche"" y primeros minutos del miércoles",meganoticiasmendoza.ar
+cambiar estación,2012-10-29,"MENDOZA AERO, AR",2012-10-29,"SAN RAFAEL, AR",El evento fue en San Rafael,Informe DACC
+cambiar estación,2022-11-09,"MALARGUE, AR",2022-11-09,"SAN RAFAEL, AR",En Malargüe hubo tornado; el granizo fue en San Rafael,losandes.com.ar
+quitar,2017-03-28,"MALARGUE, AR",,,"Duplicado: ""ayer lunes"" es el 27/3, ya cargado",malargueadiario.com
+quitar,2017-04-05,"MENDOZA AERO, AR",,,"Duplicado: ""este martes"" es el 4/4, ya cargado",infobae.com
+quitar,2002-03-08,"MENDOZA AERO, AR",,,"Es el inicio de una emergencia agropecuaria, no la fecha de un evento",argentina.gob.ar
+quitar,2018-11-22,"MENDOZA AERO, AR",,,El caso académico es del 26/11/2018 (RELAMPAGO); falta definir estación,doi:10.1016/j.atmosres.2022.106127
+quitar,2022-01-25,"MALARGUE, AR",,,La nota describe un tornado; no menciona granizo en Malargüe,losandes.com.ar
+quitar,2023-12-23,"MENDOZA AERO, AR",,,"La nota es un pronóstico de las 7:35, no un evento",mdzol.com
+quitar,2023-12-23,"MENDOZA OBSERVATORIO, AR",,,"La nota es un pronóstico de las 7:35, no un evento",mdzol.com
+quitar,2024-01-25,"SAN MARTIN, AR",,,La nota es del 27/1/2023: año mal cargado,diariouno.com.ar n1073877
+quitar,2024-02-25,"MALARGUE, AR",,,La nota es del 23/2/2022 y trata del Gran Mendoza,diariouno.com.ar n998651
+agregar,,,2009-01-11,"SAN MARTIN, AR",La misma nota: granizo en el Este (Las Catitas),mdzol.com
+agregar,,,2012-11-16,"SAN MARTIN, AR",La misma nota: fuerte granizo en Rivadavia,mdzol.com
+agregar,,,2013-02-09,"MALARGUE, AR",La misma nota: granizo intenso en Malargüe,mdzol.com
+agregar,,,2015-09-24,"SAN MARTIN, AR",La misma nota: granizo en San Martín,infobae.com
+agregar,,,2017-02-02,"SAN RAFAEL, AR","Nota del jueves 2/2: granizo en Las Salinas, San Rafael",malargueadiario.com
+agregar,,,2017-03-26,"SAN RAFAEL, AR","Nota del 27: ""ayer"" en Cuesta de los Terneros",malargueadiario.com
+agregar,,,2023-01-26,"SAN MARTIN, AR",La misma nota: granizo en San Martín,diariouno.com.ar
+agregar,,,2023-01-26,"SAN RAFAEL, AR",La misma nota: 19 h en Cuadro Benegas y Rama Caída,diariouno.com.ar
+agregar,,,2023-11-28,"MENDOZA AERO, AR",La misma nota: afectó Maipú,diariouno.com.ar
+decidir,2007-01-27,"SAN RAFAEL, AR",,,"Perfil dice ""anoche"" (26/1); un informe meteorológico ubica el evento el 27/1 a las 17:15",perfil.com
+decidir,2006-02-12,"MENDOZA AERO, AR",,,Fuente indirecta (módulo educativo que cita un titular),Los Andes
+decidir,2017-03-25,"SAN RAFAEL, AR",,,No pude abrir la nota; otra referencia habla del lunes 27,mendozapost.com
+decidir,2019-01-01,"SAN RAFAEL, AR",,,Una referencia dice tarde del 1/1 y otra madrugada del 2/1 (Bowen),losandes.com.ar
+decidir,,,2018-11-26,,Granizada confirmada de 4 cm; falta estación,doi:10.1016/j.atmosres.2022.106127
