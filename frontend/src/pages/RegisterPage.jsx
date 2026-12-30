@@ -15,11 +15,7 @@ function RegisterPage() {
     // Campos para Meteorólogo
     licenseNumber: '',
     workplace: '',
-    linkedinProfile: '',
-    // Campos para Científico de Datos
-    organization: '',
-    githubProfile: '',
-    interestDescription: ''
+    linkedinProfile: ''
   });
   
   const [error, setError] = useState(null);
@@ -57,10 +53,6 @@ function RegisterPage() {
         dataToSend.licenseNumber = formData.licenseNumber;
         dataToSend.workplace = formData.workplace;
         dataToSend.linkedinProfile = formData.linkedinProfile;
-      } else if (formData.role === 'cientifico_datos') {
-        dataToSend.organization = formData.organization;
-        dataToSend.githubProfile = formData.githubProfile;
-        dataToSend.interestDescription = formData.interestDescription;
       }
 
       const data = await registerUser(dataToSend);
@@ -153,7 +145,6 @@ function RegisterPage() {
               <option value="user">Usuario</option>
               <option value="defensa_civil">Defensa Civil</option>
               <option value="meteorologo">Meteorólogo</option>
-              <option value="cientifico_datos">Científico de Datos</option>
             </select>
             {formData.role !== 'user' && (
               <p className="mt-2 text-sm text-gray-600">
@@ -241,47 +232,6 @@ function RegisterPage() {
                   onChange={handleChange}
                   disabled={success}
                 />
-              </div>
-            </>
-          )}
-
-          {formData.role === 'cientifico_datos' && (
-            <>
-              <div className="mb-4">
-                <label className="block text-gray-700 mb-2" htmlFor="organization">Institución/Empresa</label>
-                <input
-                  type="text"
-                  id="organization"
-                  name="organization"
-                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={formData.organization}
-                  onChange={handleChange}
-                  disabled={success}
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-gray-700 mb-2" htmlFor="githubProfile">Perfil de LinkedIn o GitHub</label>
-                <input
-                  type="text"
-                  id="githubProfile"
-                  name="githubProfile"
-                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={formData.githubProfile}
-                  onChange={handleChange}
-                  disabled={success}
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-gray-700 mb-2" htmlFor="interestDescription">Descripción del Interés</label>
-                <textarea
-                  id="interestDescription"
-                  name="interestDescription"
-                  rows="3"
-                  className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={formData.interestDescription}
-                  onChange={handleChange}
-                  disabled={success}
-                ></textarea>
               </div>
             </>
           )}

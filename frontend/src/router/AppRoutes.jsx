@@ -9,7 +9,7 @@ import AdminPage from '../pages/AdminPage';
 import VerifyEmailPage from '../pages/VerifyEmailPage';
 import MeteorologistDashboard from '../pages/MeteorologistDashboard';
 import CivilDefensePage from '../pages/CivilDefensePage';
-import DataScientistDashboard from '../pages/DataScientistDashboard';
+import DataPage from '../pages/DataPage';
 import TermsPage from '../pages/TermsPage';
 import PrivacyPage from '../pages/PrivacyPage';
 import ContactPage from '../pages/ContactPage';
@@ -35,6 +35,8 @@ function AppRoutes() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
 
       {/* Rutas públicas de información */}
+      <Route path="/datos" element={<DataPage />} />
+      <Route path="/data-scientist-dashboard" element={<Navigate to="/datos" replace />} />
       <Route path="/terminos" element={<TermsPage />} />
       <Route path="/privacidad" element={<PrivacyPage />} />
       <Route path="/contacto" element={<ContactPage />} />
@@ -43,7 +45,6 @@ function AppRoutes() {
       {toolRoute('/admin', <AdminPage />)}
       {toolRoute('/meteorologist-dashboard', <MeteorologistDashboard />)}
       {toolRoute('/civil-defense-dashboard', <CivilDefensePage />)}
-      {toolRoute('/data-scientist-dashboard', <DataScientistDashboard />)}
       <Route
         path="/dashboard"
         element={user ? <DashboardPage /> : <Navigate to="/login" />}

@@ -47,6 +47,9 @@ cd frontend && npx eslint src/components/landing    # el resto de src tiene erro
 # Assets de la landing (estadísticas, mapa, imágenes GOES) desde data/
 venv/Scripts/python.exe tools/build_landing_assets.py
 
+# Archivos de la página /datos (frontend/public/dataset) desde el dataset corregido
+venv/Scripts/python.exe tools/build_datos_abiertos.py
+
 # Entorno NASA (Space Apps)
 pip install -r requirements-hackathon.txt && python tools/check_earthdata.py
 ```
