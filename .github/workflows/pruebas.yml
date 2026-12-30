@@ -23,7 +23,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       # TensorFlow pesa cientos de MB y solo lo usan los notebooks
-      - run: grep -viE '^(tensorflow|keras)' requirements.txt > /tmp/requirements.txt && pip install -r /tmp/requirements.txt
+      - run: grep -viE '^(tensorflow|keras)' requirements.txt > /tmp/requirements.txt && pip install -r /tmp/requirements.txt pytest==9.2.0
       - run: python -m pytest -q
 
   frontend:
