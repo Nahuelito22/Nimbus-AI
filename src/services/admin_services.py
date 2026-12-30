@@ -116,13 +116,17 @@ def change_user_role_service(user_id, new_role):
             app_logger.warning(f"Intento de asignar un rol no válido '{new_role}' al usuario {user_to_modify.email}")
             return {"success": False, "error": "Rol no válido"}
 
+        if new_role == 'admin' and admin_user.role != 'superadmin':
+            app_logger.warning(f"El admin '{admin_user.email}' intentó nombrar a otro administrador sin ser superadmin.")
+            return {"success": False, "error": "Solo un superadministrador puede nombrar administradores."}
+
         user_to_modify.role = new_role
         # El rol lo asigna un administrador: no necesita otra aprobación
         user_to_modify.role_status = 'approved'
         db.session.commit()
         
         app_logger.info(f"El rol del usuario {user_to_modify.email} (ID: {user_id}) ha sido cambiado a '{new_role}'.")
-        return {"success": True, "msg": f"Rol del usuario {user_to_modify.email} actualizado a '{new_role}'."}
+        return {"success": True, "msg": f"Cambió el tipo de cuenta de {user_to_modify.email}."}
     except Exception as e:
         app_logger.error(f"Error en change_user_role_service para user_id {user_id}: {str(e)}")
         db.session.rollback()
