@@ -57,7 +57,7 @@ venv/Scripts/python.exe tools/build_contorno_satelite.py
 pip install -r requirements-hackathon.txt && python tools/check_earthdata.py
 ```
 
-El workflow `pruebas.yml` corre pytest, lint y build en cada PR. El frontend no tiene tests unitarios.
+El workflow `pruebas.yml` corre pytest, lint y build en cada PR. El frontend no tiene tests unitarios. Vercel publica solo `main`: el plan gratis tiene un límite diario de publicaciones, y las vistas previas de cada rama lo agotaban.
 
 ## Forma de trabajo
 
