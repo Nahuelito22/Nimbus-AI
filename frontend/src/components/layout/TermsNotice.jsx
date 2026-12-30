@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
-// Al cambiar los Términos, actualizar la fecha acá y en TermsPage: el aviso vuelve a aparecer.
-const TERMS_VERSION = '2026-12-30';
+// Al cambiar los Términos o la Privacidad, actualizar este valor y la fecha de la página: el aviso vuelve a aparecer.
+const TERMS_VERSION = '2026-12-30-privacidad';
 const STORAGE_KEY = 'nimbusTermsNotice';
 
 const TermsNotice = () => {
@@ -18,11 +18,12 @@ const TermsNotice = () => {
   };
 
   return (
-    <aside aria-label="Cambio en los Términos" className="bg-blue-50 border-b border-blue-200 text-blue-950">
+    <aside aria-label="Cambios en los Términos y la Privacidad" className="bg-blue-50 border-b border-blue-200 text-blue-950">
       <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p>
-          Actualizamos los <Link to="/terminos" className="underline font-semibold">Términos</Link> el 30 de diciembre de 2026:
-          ahora describen el índice de riesgo experimental y la licencia abierta del código.
+          El 30 de diciembre de 2026 actualizamos los <Link to="/terminos" className="underline font-semibold">Términos</Link> y
+          la <Link to="/privacidad" className="underline font-semibold">Política de Privacidad</Link>: ahora describen el índice
+          experimental y detallan qué datos guardamos.
         </p>
         <button onClick={handleClose} className="px-3 py-1.5 rounded-md border border-blue-300 bg-white font-semibold hover:bg-blue-100">
           Entendido
