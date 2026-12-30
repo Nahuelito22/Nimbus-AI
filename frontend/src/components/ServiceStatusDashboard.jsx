@@ -59,11 +59,11 @@ const ServiceStatusDashboard = () => {
     };
 
     return (
-        <div className="bg-white shadow-lg rounded-lg p-6 mt-6">
+        <div className="bg-white text-gray-800 shadow-lg rounded-lg p-6 mt-6">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Panel de Estado de Servicios</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {services.map(service => (
-                    <div key={service.name} className="bg-gray-50 p-5 rounded-xl shadow">
+                    <div key={service.name} className="bg-gray-50 text-gray-800 p-5 rounded-xl shadow">
                         <h3 className="text-lg font-semibold text-gray-700">{service.name}</h3>
                         <button
                             onClick={service.test}

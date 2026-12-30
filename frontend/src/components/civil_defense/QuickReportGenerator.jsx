@@ -35,11 +35,11 @@ const QuickReportGenerator = ({ manualAlert }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-inner mt-8">
+    <div className="bg-white text-gray-800 p-6 rounded-lg shadow-inner mt-8">
       <h2 className="text-2xl font-bold text-gray-800 mb-4">Borrador de Comunicado</h2>
       <textarea
         aria-label="Texto del borrador"
-        className="w-full h-64 p-3 border rounded-md bg-gray-50 font-mono text-sm"
+        className="w-full h-64 p-3 border rounded-md bg-gray-50 text-gray-800 font-mono text-sm"
         value={reportText}
         onChange={(e) => setReportText(e.target.value)}
       />

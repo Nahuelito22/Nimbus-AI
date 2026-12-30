@@ -2,7 +2,7 @@ import React from 'react';
 import { FaTable, FaImage, FaArrowRight, FaBrain, FaPlus, FaCloudShowersHeavy } from 'react-icons/fa';
 
 const Card = ({ title, icon, children }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm text-center flex flex-col items-center justify-center h-32">
+  <div className="bg-white text-gray-800 border border-gray-200 rounded-lg p-4 shadow-sm text-center flex flex-col items-center justify-center h-32">
     {icon}
     <h3 className="mt-2 text-sm font-semibold text-gray-700">{title}</h3>
     {children}
@@ -17,7 +17,7 @@ const Arrow = () => (
 
 function ModelArchitectureDiagram() {
   return (
-    <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+    <div className="bg-gray-50 text-gray-800 p-6 rounded-lg shadow-inner">
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-center">
         
         {/* Columna 1: Entradas */}

@@ -42,7 +42,7 @@ const CivilDefensePage = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 bg-gray-50 min-h-screen">
+    <div className="container mx-auto p-6 bg-gray-50 text-gray-800 min-h-screen">
       {newZone && (
         <ManualAlertForm 
           onSubmit={handleCreateManualAlert} 

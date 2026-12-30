@@ -18,7 +18,7 @@ const ModelInputTable = ({ data }) => {
                 </thead>
                 <tbody>
                     {Object.entries(data).map(([key, value]) => (
-                        <tr key={key} className="bg-white border-b hover:bg-gray-50">
+                        <tr key={key} className="bg-white text-gray-800 border-b hover:bg-gray-50">
                             <td className="px-4 py-1 font-medium text-gray-900">{key}</td>
                             <td className="px-4 py-1">{typeof value === 'number' ? value.toFixed(4) : value}</td>
                         </tr>
@@ -49,7 +49,7 @@ function PredictionAnalysis({ coords, onGenerateReport, isGeneratingReport, repo
     };
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md h-full flex flex-col">
+        <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md h-full flex flex-col">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">Análisis de Predicción</h2>
             
             <div className="flex-grow">

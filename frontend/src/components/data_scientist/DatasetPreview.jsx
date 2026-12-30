@@ -14,7 +14,7 @@ function DatasetPreview({ data, isLoading }) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-xs border-collapse border border-gray-300">
-        <thead className="bg-gray-100">
+        <thead className="bg-gray-100 text-gray-800">
           <tr>
             {headers.map(header => (
               <th key={header} className="px-2 py-1 border border-gray-300 text-left font-medium text-gray-600">
@@ -23,7 +23,7 @@ function DatasetPreview({ data, isLoading }) {
             ))}
           </tr>
         </thead>
-        <tbody className="bg-white">
+        <tbody className="bg-white text-gray-800">
           {data.map((row, rowIndex) => (
             <tr key={rowIndex} className="hover:bg-gray-50">
               {headers.map(header => (

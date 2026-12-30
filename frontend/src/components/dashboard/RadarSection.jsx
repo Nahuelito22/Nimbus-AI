@@ -137,7 +137,7 @@ const RadarSection = () => {
   };
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md">
+    <div className="bg-white text-gray-800 p-4 rounded-lg shadow-md">
       <h2 className="text-xl font-bold mb-4">Radar Satelital GOES-19</h2>
       
       <div className="flex flex-wrap gap-4 mb-4">

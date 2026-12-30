@@ -57,7 +57,7 @@ function SatelliteViewer({ coords }) {
     };
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md">
+        <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold text-gray-800">Visor de Imágenes Satelitales</h2>
                 <div className="flex items-center">
@@ -76,9 +76,9 @@ function SatelliteViewer({ coords }) {
                 </div>
             </div>
 
-            <div className="relative aspect-square w-full bg-gray-200 rounded-md flex items-center justify-center overflow-hidden">
+            <div className="relative aspect-square w-full bg-gray-200 text-gray-800 rounded-md flex items-center justify-center overflow-hidden">
                 {loading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-80 z-20">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white text-gray-800 bg-opacity-80 z-20">
                         <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500"></div>
                         <p className="mt-4 text-gray-600">Cargando imagen...</p>
                     </div>
