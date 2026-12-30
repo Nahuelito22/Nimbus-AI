@@ -69,6 +69,25 @@ def test_hoy_tambien_el_ultimo_dia_de_la_temporada(base):
     assert r["estado"] == "fuera_de_temporada" and r["hoy"]["fecha"] == "2027-03-31"
 
 
+def test_estado_del_registro_sin_niveles(base):
+    assert ir.estado_del_registro(VERANO)["desde"] is None
+    for dia in (0, 1, 3):  # el tercer día no se registró nada
+        reiniciar()
+        ir.indice_para_manana(VERANO + ir.timedelta(days=dia))
+    r = ir.estado_del_registro(VERANO + ir.timedelta(days=4))
+    assert r == {"manana_en_temporada": True, "manana_registrado": False, "desde": "2027-01-11", "dias": 4,
+                 "registrados": 3, "faltantes": ["2027-01-13"]}
+    assert ir.estado_del_registro(VERANO + ir.timedelta(days=3))["manana_registrado"] is True
+
+
+def test_el_estado_del_registro_es_solo_para_administradores(client, base, crear_cuenta):
+    assert client.get("/api/admin/registro-indice").status_code == 401
+    for role, codigo in (("meteorologo", 403), ("admin", 200)):
+        cuenta = crear_cuenta(role)
+        token = client.post("/api/login", json={"email": cuenta.email, "password": "secreta123"}).json["access_token"]
+        assert client.get("/api/admin/registro-indice", headers={"Authorization": f"Bearer {token}"}).status_code == codigo
+
+
 def test_el_dia_se_cuenta_en_hora_de_mendoza(base):
     r = ir.indice_para_manana(datetime(2027, 1, 11, 2, 30, tzinfo=timezone.utc))  # 23:30 del día 10
     assert r["fecha_objetivo"] == "2027-01-11" and base == [datetime(2027, 1, 10)]
