@@ -154,6 +154,25 @@ def indice_de_hoy(fecha):
     return {"fecha": fecha.isoformat(), "zonas": _zonas(_hoy[fecha])}
 
 
+def estado_del_registro(ahora=None):
+    """Qué días quedaron registrados y cuáles faltan. Sin niveles: la búsqueda de granizos se hace sin mirarlos."""
+    hoy = (ahora or datetime.now(timezone.utc)).astimezone(HORA_LOCAL).date()
+    manana = hoy + timedelta(days=1)
+    zonas = {}
+    for fecha, zona in db.session.query(IndiceRiesgo.fecha_objetivo, IndiceRiesgo.zona).filter_by(version_regla=VERSION_REGLA):
+        zonas.setdefault(fecha, set()).add(zona)
+    completos = {f for f, z in zonas.items() if z == set(ZONAS)}
+    desde = min(completos, default=None)
+    dias = [desde + timedelta(days=i) for i in range((hoy - desde).days + 1)] if desde else []
+    dias = [d for d in dias if d.month in MESES_EVALUADOS]
+    return {
+        "manana_en_temporada": manana.month in MESES_EVALUADOS, "manana_registrado": manana in completos,
+        "desde": desde.isoformat() if desde else None, "dias": len(dias),
+        "registrados": sum(d in completos for d in dias),
+        "faltantes": [d.isoformat() for d in dias if d not in completos],
+    }
+
+
 def indice_para_manana(ahora=None):
     """Respuesta de la API. `estado`: "ok", "fuera_de_temporada" o "sin_dato"."""
     hoy = (ahora or datetime.now(timezone.utc)).astimezone(HORA_LOCAL).date()

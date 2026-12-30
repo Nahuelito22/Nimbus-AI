@@ -61,3 +61,10 @@ def test_un_admin_no_puede_modificar_al_superadmin(client, crear_cuenta):
     client.put(f"/api/admin/role/{jefe.id}", json={"role": "user"}, headers=_auth(admin))
     client.post(f"/api/admin/suspend/{jefe.id}", headers=_auth(admin))
     assert (jefe.role, jefe.is_suspended) == ("superadmin", False)
+
+
+@pytest.mark.parametrize("role, codigo, final", [("admin", 403, "user"), ("superadmin", 200, "admin")])
+def test_solo_un_superadmin_nombra_administradores(client, crear_cuenta, role, codigo, final):
+    jefe, cuenta = crear_cuenta(role, email="jefe@example.com"), crear_cuenta("user")
+    r = client.put(f"/api/admin/role/{cuenta.id}", json={"role": "admin"}, headers=_auth(_entrar(client, jefe)))
+    assert (r.status_code, cuenta.role) == (codigo, final)

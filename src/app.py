@@ -47,6 +47,7 @@ from src.services.admin_services import (
     unban_user_service
 )
 from src.api.indice_riesgo_api import indice_riesgo_api
+from src.services.indice_riesgo import estado_del_registro
 from src.api.cuentas_api import MSG_CORTA, MSG_DEMASIADOS, contrasena_valida, crear_sesion, cuentas_api
 from src.services.intentos import olvidar_intentos, registrar_intento
 
@@ -457,7 +458,8 @@ def change_user_role(user_id):
     if result["success"]:
         return jsonify({"msg": result["msg"]})
     else:
-        return jsonify({"error": result["error"]}), 400 if "Rol no válido" in result["error"] else (404 if "no encontrado" in result["error"] else 500)
+        codigos = {"Rol no válido": 400, "no encontrado": 404, "administrador": 403}
+        return jsonify({"error": result["error"]}), next((c for t, c in codigos.items() if t in result["error"]), 500)
 
 @app.route('/api/admin/logs', methods=['GET'])
 @admin_required()
@@ -476,6 +478,12 @@ def get_logs():
     except Exception as e:
         app_logger.error(f"Error al leer el archivo de logs: {str(e)}")
         return jsonify({"error": "No se pudo leer el archivo de logs."} ), 500
+
+@app.route('/api/admin/registro-indice', methods=['GET'])
+@admin_required()
+def registro_indice():
+    """Días registrados y faltantes del índice de riesgo, sin los niveles."""
+    return jsonify(estado_del_registro())
 
 # --- Rutas para el Scheduler Keep-Alive ---
 @app.route('/api/admin/keep-alive', methods=['GET'])

@@ -18,11 +18,13 @@ const apiRequest = async (url, method = 'GET', body = null) => {
         config.body = JSON.stringify(body);
     }
 
-    const response = await fetch(url, config);
+    const response = await fetch(url, config).catch(() => {
+        throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
+    });
 
     if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.msg || 'Error en la petición a la API');
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.msg || errorData.error || errorData.message || 'El servidor no pudo completar el pedido.');
     }
 
     return response.json();
@@ -74,6 +76,10 @@ export const testHuggingFace = async () => {
 
 export const getDiskUsage = async () => {
     return await apiRequest(`${API_URL}/disk-usage`);
+};
+
+export const getIndexLog = async () => {
+    return await apiRequest(`${API_URL}/admin/registro-indice`);
 };
 
 export const getKeepAliveStatus = async () => {
