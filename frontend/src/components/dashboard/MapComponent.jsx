@@ -1,58 +1,37 @@
-import React from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
+import React, { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 
-// --- Componente para eventos del mapa (interno a MapComponent) ---
 function MapEvents({ onMapClick }) {
-  useMapEvents({
-    click(e) {
-      onMapClick(e.latlng);
-    },
-  });
+  useMapEvents({ click: (e) => onMapClick(e.latlng.wrap()) });
   return null;
 }
 
-// --- Placeholder para el mapa mientras carga ---
-const MapPlaceholder = (
-  <div className="h-full w-full bg-gray-200 text-gray-800 flex items-center justify-center">
-    <p>Cargando mapa...</p>
-  </div>
-);
+// Leaflet no se entera si el contenedor cambia de alto: sin esto quedan zonas grises.
+function FitToContainer() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
 
-const MapComponent = ({ coords, isLoading, onMapClick, onPredict, showPredictButton = true }) => {
-  return (
-    <div className="lg:col-span-2 bg-white text-gray-800 p-4 rounded-lg shadow-md">
-      <h2 className="text-xl font-bold mb-4">Mapa de Mendoza</h2>
-      <div id="map-container" className="h-96 rounded-lg z-0">
-        <MapContainer
-          center={[coords.lat, coords.lon]}
-          zoom={13}
-          style={{ height: '100%', width: '100%' }}
-          placeholder={MapPlaceholder}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          />
-          <Marker position={[coords.lat, coords.lon]}>
-            <Popup>Ubicación seleccionada para la predicción.</Popup>
-          </Marker>
-          <MapEvents onMapClick={onMapClick} />
-        </MapContainer>
-      </div>
-      {showPredictButton && (
-        <div className="mt-4 flex justify-center">
-            <button
-            id="predict-btn"
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md transition disabled:bg-gray-400"
-            onClick={onPredict}
-            disabled={isLoading}
-            >
-            {isLoading ? 'Prediciendo...' : 'Predecir Granizo en la Ubicación'}
-            </button>
-        </div>
-      )}
+const MapComponent = ({ coords, onMapClick }) => (
+  <section className="bg-white text-gray-900 p-4 sm:p-6 rounded-lg shadow-md flex flex-col">
+    <h2 className="text-xl font-bold mb-4">Punto de consulta</h2>
+    <div className="h-80 lg:h-auto lg:min-h-[32rem] lg:flex-1 rounded-lg overflow-hidden relative z-0">
+      <MapContainer center={[coords.lat, coords.lon]} zoom={8} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+        <Marker position={[coords.lat, coords.lon]} />
+        <FitToContainer />
+        <MapEvents onMapClick={onMapClick} />
+      </MapContainer>
     </div>
-  );
-};
+  </section>
+);
 
 export default MapComponent;
