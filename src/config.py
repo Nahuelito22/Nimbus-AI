@@ -31,7 +31,9 @@ class Config:
     JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'otra-clave-secreta-para-jwt')
     
     # Configuración de JWT
-    JWT_ACCESS_TOKEN_EXPIRES = int(os.getenv('JWT_ACCESS_TOKEN_EXPIRES', 3600))  # 1 hora en segundos
+    # Duración de la sesión en segundos: 1 hora para administración, 12 horas para el resto
+    JWT_ACCESS_TOKEN_EXPIRES = int(os.getenv('JWT_ACCESS_TOKEN_EXPIRES', 3600))
+    SESION_CUENTA_COMUN_SEGUNDOS = int(os.getenv('SESION_CUENTA_COMUN_SEGUNDOS', 12 * 3600))
     JWT_ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
     
     # Configuración de Bcrypt

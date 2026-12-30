@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 from flask import Flask, jsonify, request, send_from_directory, send_file
 import io
-from datetime import datetime
+from datetime import datetime, timedelta
 from src.services.report_service import generate_report_pdf
 from flask_cors import CORS
 from flask_bcrypt import Bcrypt
@@ -129,6 +129,16 @@ jwt = JWTManager(app)
 
 # Importar modelos DESPUÉS de inicializar db
 from src.models import User, SystemSetting
+
+@jwt.token_in_blocklist_loader
+def sesion_ya_no_vale(_header, claims):
+    """Corta la sesión si la cuenta se borró, se suspendió o cambió de rol después de iniciarla."""
+    user = User.query.filter_by(email=claims["sub"]).first()
+    return user is None or user.is_suspended or user.role != claims.get("role")
+
+@jwt.revoked_token_loader
+def respuesta_sesion_cortada(_header, _claims):
+    return jsonify({"msg": "Tu sesión ya no es válida. Vuelve a iniciar sesión."}), 401
 
 # Decorador para proteger rutas y requerir rol de 'superadmin'
 def superadmin_required():
@@ -307,7 +317,12 @@ def login():
                 "id": user.id,
                 "name": user.name
             }
-            access_token = create_access_token(identity=user.email, additional_claims=additional_claims)
+            if user.role in ("admin", "superadmin"):
+                segundos = app.config["JWT_ACCESS_TOKEN_EXPIRES"]
+            else:
+                segundos = app.config["SESION_CUENTA_COMUN_SEGUNDOS"]
+            access_token = create_access_token(identity=user.email, additional_claims=additional_claims,
+                                               expires_delta=timedelta(seconds=segundos))
             return jsonify(access_token=access_token), 200
         else:
             return jsonify({"msg": "Email o contraseña incorrectos"}), 401
