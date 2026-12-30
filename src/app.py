@@ -34,7 +34,7 @@ from src.services.clima import get_clima
 from src.services.news_service import get_news_safe
 from src.services.meteo import get_weather_by_coords, get_clima_by_ip, get_clima_ciudad
 from src.services.orchestration import get_hail_prediction, get_dashboard_weather, get_hail_prediction_with_details
-from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product
+from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images
 from src.services.email_service import send_verification_email
 from src.database import db  # Importar db desde nuestro archivo database.py
 from src.services.logger import app_logger
@@ -633,6 +633,8 @@ def satellite_image():
         with open(legend_path, "rb") as legend_file:
             legend_data = base64.b64encode(legend_file.read()).decode('utf-8')
         
+        discard_located_images(image_path, legend_path)
+
         return jsonify({
             "image": f"data:image/png;base64,{image_data}",
             "legend": f"data:image/png;base64,{legend_data}",
@@ -694,9 +696,9 @@ def satellite_product():
             image_data = base64.b64encode(image_file.read()).decode('utf-8')
         
         legend_data = None
+        legend_path = None
         if result.get("legend_url"):
             legend_filename = result["legend_url"].split('/')[-1]
-            legend_path = None
             for path_dir in possible_paths:
                 path = os.path.join(path_dir, legend_filename)
                 if os.path.exists(path):
@@ -706,6 +708,8 @@ def satellite_product():
             if legend_path:
                 with open(legend_path, "rb") as legend_file:
                     legend_data = base64.b64encode(legend_file.read()).decode('utf-8')
+
+        discard_located_images(image_path, legend_path)
 
         return jsonify({
             "image": f"data:image/png;base64,{image_data}",

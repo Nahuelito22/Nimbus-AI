@@ -6,53 +6,45 @@ function PrivacyPage() {
       <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100 mb-6">Política de Privacidad de Nimbus AI</h1>
       <div className="space-y-6 text-gray-700 dark:text-gray-300">
         
-        <p><strong>Última actualización:</strong> 4 de Noviembre, 2025</p>
-        
-        <p>Su privacidad es fundamental para nosotros. Nimbus AI es un proyecto académico y experimental. Esta política explica qué información recopilamos y cómo la utilizamos para proveer nuestro servicio de predicción de granizo.</p>
+        <p><strong>Última actualización:</strong> 30 de diciembre de 2026</p>
 
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">1. Información que Recopilamos</h2>
-        <p>Para operar la plataforma, recopilamos los siguientes tipos de información:</p>
+        <p>Nimbus AI es un proyecto académico y experimental. Esta política explica qué datos guardamos, para qué los usamos y qué servicios externos intervienen.</p>
+
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">1. Datos que guardamos</h2>
+        <p>Puede ver la página de inicio y el índice de riesgo sin crear una cuenta. Si se registra, guardamos:</p>
         <ul className="list-disc list-inside space-y-2 pl-4">
-          <li>
-            <strong>Información de Registro:</strong> Cuando crea una cuenta, solicitamos su nombre, dirección de correo electrónico y una contraseña. Su contraseña se almacena siempre de forma encriptada (hashed) y nunca tenemos acceso a ella en texto plano.
-          </li>
-          <li>
-            <strong>Información de Verificación de Cuenta:</strong> Para activar su cuenta, gestionamos un código de verificación temporal enviado a su correo electrónico.
-          </li>
-          <li>
-            <strong>Información de Roles Profesionales (Opcional):</strong> Si solicita un rol avanzado (como Meteorólogo o Defensa Civil), recopilamos la información adicional que nos proporciona (ej. institución, matrícula) con el único fin de realizar la verificación manual de dicho rol.
-          </li>
-          <li>
-            <strong>Información de Ubicación:</strong> Para generar una predicción, recopilamos las coordenadas (latitud y longitud) de la ubicación que usted selecciona en el mapa.
-          </li>
+          <li><strong>Datos de la cuenta:</strong> nombre, correo electrónico, tipo de cuenta, fecha de registro y estado de la cuenta.</li>
+          <li><strong>Contraseña:</strong> no guardamos la contraseña, sino un resultado cifrado de forma irreversible (hash) que permite verificarla.</li>
+          <li><strong>Código de verificación:</strong> el que enviamos por correo para activar la cuenta. Se borra cuando la cuenta se verifica.</li>
+          <li><strong>Datos profesionales:</strong> solo si solicita un rol profesional. Según el rol, pueden ser institución o empresa, legajo, correo institucional, matrícula, perfil de LinkedIn o GitHub y una descripción de su interés. Los usamos para verificar el rol y se conservan junto con la cuenta.</li>
+        </ul>
+        <p>El servidor también lleva registros técnicos para detectar errores y dejar constancia de acciones de administración. Pueden incluir su correo electrónico.</p>
+
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">2. Ubicación</h2>
+        <ul className="list-disc list-inside space-y-2 pl-4">
+          <li>En el visor satelital puede marcar su ubicación. El navegador le pide permiso antes, y es opcional.</li>
+          <li>Si lo acepta, enviamos las coordenadas a nuestro servidor para dibujar el punto en la imagen. No las guardamos en su cuenta, y la imagen con el punto se borra del servidor después de enviársela.</li>
+          <li>En las vistas profesionales, las coordenadas del punto elegido en el mapa se envían a Open-Meteo para obtener el pronóstico y al servicio del modelo anterior (V3.1). Van sin su nombre ni su correo.</li>
         </ul>
 
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">2. Cómo Usamos su Información</h2>
-        <p>Utilizamos la información recopilada exclusivamente para los siguientes propósitos:</p>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">3. Datos en su navegador</h2>
+        <p>Guardamos en su navegador la sesión iniciada, el tema claro u oscuro y si ya cerró el aviso de cambios. No usamos cookies de publicidad ni herramientas de análisis de visitas.</p>
+
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">4. Servicios externos</h2>
         <ul className="list-disc list-inside space-y-2 pl-4">
-          <li>Para crear, verificar y mantener la seguridad de su cuenta de usuario.</li>
-          <li>Para gestionar y validar su rol de usuario (en caso de solicitar un rol profesional).</li>
-          <li>Para obtener los datos de pronóstico (de APIs externas como Open-Meteo) y las imágenes satelitales (de AWS GOES) correspondientes a la ubicación que usted solicita.</li>
-          <li>Para comunicarnos con usted sobre actualizaciones importantes del servicio o de su cuenta.</li>
+          <li><strong>Brevo</strong> recibe su correo electrónico para enviarle el código de verificación.</li>
+          <li><strong>Vercel</strong> aloja la web y <strong>Hugging Face</strong> aloja el servidor y el modelo. Los datos de las cuentas están en una base de datos alojada por un proveedor externo.</li>
+          <li>Su navegador descarga las tipografías de <strong>Google Fonts</strong>, los mapas de <strong>OpenStreetMap</strong> y, en algunas vistas profesionales, íconos de cdnjs, unpkg y GitHub.</li>
         </ul>
+        <p>Como en cualquier sitio web, los servicios a los que se conecta su navegador reciben su dirección IP y pueden registrarla según sus propias políticas. Algunos pueden procesar datos fuera de la Argentina.</p>
+        <p><strong>No vendemos ni alquilamos</strong> sus datos personales, ni los compartimos con fines de publicidad.</p>
 
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">3. Cómo NO Usamos su Información</h2>
-        <p>Como proyecto académico, nuestra prioridad es la investigación y la prestación de un servicio útil. Por lo tanto:</p>
-        <ul className="list-disc list-inside space-y-2 pl-4">
-          <li>
-            <strong>No vendemos, alquilamos ni compartimos</strong> su información personal identificable con terceros con fines de marketing o publicidad.
-          </li>
-          <li>
-            Los datos de ubicación que solicita para una predicción se utilizan de forma anónima para consultar las APIs externas y no se almacenan de forma permanente asociados a su perfil.
-          </li>
-        </ul>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">5. Seguridad</h2>
+        <p>La comunicación entre su navegador y nuestros servidores usa conexiones seguras (HTTPS). Tomamos medidas razonables para proteger sus datos, pero ningún sistema es completamente seguro.</p>
 
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">4. Seguridad de los Datos</h2>
-        <p>Tomamos medidas técnicas razonables para proteger su información. Las contraseñas se almacenan utilizando técnicas modernas de hashing (Bcrypt). Toda la comunicación entre su navegador y nuestros servidores se realiza a través de conexiones seguras (HTTPS).</p>
-
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">5. Gestión de su Información y Contacto</h2>
-        <p>Usted tiene derecho a solicitar la eliminación de su cuenta y de toda la información personal asociada en cualquier momento. Si tiene alguna pregunta o inquietud sobre nuestra política de privacidad, no dude en ponerse en contacto con nosotros.</p>
-        <p>Email de Contacto: <strong>nimbus.ai.mdz@gmail.com</strong></p>
+        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">6. Sus derechos y contacto</h2>
+        <p>Puede pedirnos acceder a sus datos, corregirlos o eliminar su cuenta. Conservamos los datos de la cuenta hasta que pida eliminarla. La eliminación no es automática: escríbanos desde el correo de su cuenta y la hacemos a mano.</p>
+        <p>Email de contacto: <strong>nimbus.ai.mdz@gmail.com</strong></p>
       </div>
     </div>
   );
