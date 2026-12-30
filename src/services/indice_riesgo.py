@@ -96,6 +96,7 @@ def _registrar(fecha, corrida, mm):
 
 
 def _obtener(fecha, corrida):
+    """(mm por zona, si quedó registrado); mm es None si no hay pronóstico."""
     with _candado:
         if _memoria.get("fecha") != fecha:
             mm, registrado = None, False
@@ -108,13 +109,13 @@ def _obtener(fecha, corrida):
                     app_logger.error(f"Índice de riesgo: no se pudo leer el registro: {e}")
             if mm is None:
                 if _ultimo_error["fecha"] == fecha and time.monotonic() - _ultimo_error["momento"] < ESPERA_TRAS_ERROR:
-                    return None
+                    return None, False
                 try:
                     mm = leer_lluvia(corrida)
                 except Exception as e:
                     _ultimo_error.update(fecha=fecha, momento=time.monotonic())
                     app_logger.warning(f"Índice de riesgo: sin pronóstico para {fecha}: {e}")
-                    return None
+                    return None, False
             _memoria.clear()
             _memoria.update(fecha=fecha, mm=mm, registrado=registrado, intento=None)
         reciente = _memoria["intento"] is not None and time.monotonic() - _memoria["intento"] < ESPERA_TRAS_ERROR
@@ -126,7 +127,7 @@ def _obtener(fecha, corrida):
             except Exception as e:
                 db.session.rollback()
                 app_logger.error(f"Índice de riesgo: no se pudo registrar {fecha}: {e}")
-        return dict(_memoria["mm"])
+        return dict(_memoria["mm"]), _memoria["registrado"]
 
 
 def indice_para_manana(ahora=None):
@@ -136,13 +137,13 @@ def indice_para_manana(ahora=None):
     corrida = datetime(hoy.year, hoy.month, hoy.day)  # 00 UTC = 21 h de ayer en Mendoza
     salida = {
         "estado": "ok", "fecha_objetivo": fecha.isoformat(), "experimental": True,
-        "version_regla": VERSION_REGLA, "corrida_utc": None, "zonas": [],
+        "version_regla": VERSION_REGLA, "corrida_utc": None, "registrado": False, "zonas": [],
         "aviso": "Índice experimental: no es una probabilidad ni una alerta. "
                  "Para alertas oficiales, consultá al SMN y a Defensa Civil.",
     }
     if fecha.month not in MESES_EVALUADOS:
         return {**salida, "estado": "fuera_de_temporada"}
-    mm = _obtener(fecha, corrida)
+    mm, salida["registrado"] = _obtener(fecha, corrida)
     if mm is None:
         return {**salida, "estado": "sin_dato"}
     salida["corrida_utc"] = corrida.isoformat() + "Z"
