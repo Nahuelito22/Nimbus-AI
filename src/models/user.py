@@ -1,3 +1,5 @@
+import hashlib
+
 from src.database import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime  # Agregar esta importación
@@ -42,6 +44,11 @@ class User(db.Model):
     def rol_efectivo(self):
         """Rol con el que opera la cuenta: un rol profesional sin aprobar funciona como 'user'."""
         return 'user' if self.solicitud_pendiente else self.role
+
+    @property
+    def huella_contrasena(self):
+        """Cambia cada vez que cambia la contraseña: invalida sesiones y enlaces anteriores."""
+        return hashlib.sha256(self.password_hash.encode()).hexdigest()[:16]
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

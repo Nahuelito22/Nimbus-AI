@@ -41,10 +41,7 @@ function LoginPage() {
   const handleResendVerification = async () => {
     setResendMessage('Enviando...');
     try {
-      const data = await resendVerificationEmail(email);
-      // No mostramos el mensaje aquí, ya que redirigimos
-      // setResendMessage(data.msg || 'Se ha enviado un nuevo correo.');
-      
+      await resendVerificationEmail(email);
       // Redirigir a la página de verificación con el email en el estado
       navigate('/verify-email', { state: { email: email } });
 
@@ -97,6 +94,9 @@ function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+            <p className="mt-2 text-right text-sm">
+              <Link to="/recuperar" state={{ email }} className="text-blue-600 dark:text-blue-400 hover:underline">¿Olvidaste tu contraseña?</Link>
+            </p>
           </div>
           
           <button 

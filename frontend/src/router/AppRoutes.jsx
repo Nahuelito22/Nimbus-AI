@@ -6,6 +6,8 @@ import DashboardPage from '../pages/DashboardPage';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import AdminPage from '../pages/AdminPage';
+import ForgotPasswordPage from '../pages/ForgotPasswordPage';
+import ResetPasswordPage from '../pages/ResetPasswordPage';
 import VerifyEmailPage from '../pages/VerifyEmailPage';
 import MeteorologistDashboard from '../pages/MeteorologistDashboard';
 import DataPage from '../pages/DataPage';
@@ -32,6 +34,8 @@ function AppRoutes() {
       <Route path="/register" element={!user ? <RegisterPage /> : home} />
       <Route path="/login" element={!user ? <LoginPage /> : home} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/recuperar" element={<ForgotPasswordPage />} />
+      <Route path="/restablecer" element={<ResetPasswordPage />} />
 
       {/* Rutas públicas de información */}
       <Route path="/datos" element={<DataPage />} />

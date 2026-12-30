@@ -88,3 +88,25 @@ export const resendVerificationEmail = async (email) => {
     throw error;
   }
 };
+
+const postJson = async (path, body) => {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.msg || 'No pudimos completar el pedido. Probá de nuevo más tarde.');
+  }
+  return data;
+};
+
+export const requestPasswordReset = (email) => postJson('/auth/forgot-password', { email });
+
+export const resetPassword = (token, password) => postJson('/auth/reset-password', { token, password });
