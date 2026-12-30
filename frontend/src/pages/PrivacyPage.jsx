@@ -44,7 +44,7 @@ function PrivacyPage() {
 
         <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">6. Sus derechos y contacto</h2>
         <p>Puede pedirnos acceder a sus datos, corregirlos o eliminar su cuenta. Conservamos los datos de la cuenta hasta que pida eliminarla. La eliminación no es automática: escríbanos desde el correo de su cuenta y la hacemos a mano.</p>
-        <p>Email de contacto: <strong>nimbus.ai.mdz@gmail.com</strong></p>
+        <p>Email de contacto: <strong>matiasghilardisalinas@gmail.com</strong></p>
       </div>
     </div>
   );
