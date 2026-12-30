@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import InstallButton from './InstallButton';
 
 function Footer() {
   const { pathname } = useLocation();
@@ -12,10 +13,11 @@ function Footer() {
           <span className="text-white font-semibold">Nimbus</span>
           <span className="hidden sm:inline">· © 2023–2026 Nahuel Ghilardi · Licencia MIT</span>
         </div>
-        <nav className="flex gap-5" aria-label="Enlaces legales">
+        <nav className="flex flex-wrap justify-center gap-5" aria-label="Enlaces del sitio">
           <Link to="/terminos" className="hover:text-white">Términos</Link>
           <Link to="/privacidad" className="hover:text-white">Privacidad</Link>
           <Link to="/contacto" className="hover:text-white">Contacto</Link>
+          <InstallButton />
         </nav>
       </div>
     </footer>
