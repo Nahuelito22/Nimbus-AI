@@ -9,7 +9,7 @@ Prototipo de investigación abierto (MIT) que estima la probabilidad de granizo 
 | Frontend (React 18, Vite, Tailwind 3, Leaflet, Recharts) | `frontend/` | Vercel (`nimbusai.com.ar`; también `nimbus-ai-mdz.vercel.app`) |
 | Backend (**Flask**, JWT, SQLAlchemy, Alembic) | `src/` (`src/app.py` concentra las rutas) | Space de HF `Nahuelito22/Nimbus-Backend`, desde la rama `deploy-backend` (remote `space`) |
 | API del modelo (FastAPI + Keras V3.1) | **No está en este repo**: solo en el Space `Nahuelito22/Nimbus-AI` (`src/api/main.py`) | `nahuelito22-nimbus-ai.hf.space/api/predict` |
-| Investigación | `notebooks/01`–`11` (escritos para Colab, rutas de Google Drive); `12` a `14` corren local (modelo de referencia con separación temporal, variables de tormenta y prueba final 2025–2026) | — |
+| Investigación | `notebooks/01`–`11` (escritos para Colab, rutas de Google Drive); `12` a `15` corren local (modelo de referencia con separación temporal, variables de tormenta, prueba final 2025–2026 y pronóstico del día anterior) | — |
 
 El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y llama a la API del modelo. Esa API descarga sola la imagen GOES-19.
 
@@ -19,6 +19,7 @@ El backend arma el payload desde Open-Meteo (`src/services/orchestration.py`) y 
 - `data/processed/dataset_final_corregido.csv.gz`: **usar este para modelar**. Corrige 21 etiquetas mal cargadas del anterior (detalle y fuentes en `data/raw/correcciones_etiquetas.csv`, se genera con `tools/corregir_etiquetas.py`). Excluir siempre las filas con `etiqueta_dudosa == 1`. V3 y la landing usan las etiquetas originales.
 - `data/processed/era5_tormenta_diario.csv.gz`: CAPE, cortante, isoterma 0 °C, etc. por día y estación, 2000–06/2026. Se genera con `tools/descargar_era5.py` (entorno aparte, `requirements-era5.txt`).
 - `data/raw/eventos_granizo_2025_2026.csv`: 58 positivos con fuente, más los dudosos. Búsqueda más exhaustiva que la de 2000–2024, así que las precisiones no son comparables.
+- `data/processed/gefs_dia_anterior.csv.gz`: pronósticos GEFS del día anterior para 636 fechas de noviembre a marzo, 2000–2019. Es una muestra de casos y controles: usar siempre la columna `peso`. Se genera con `tools/descargar_gefs.py`. La vara a superar es la lluvia pronosticada sola (ROC-AUC 0,825).
 - Las pruebas 2021–2024 (notebook 12) y 2025–06/2026 (notebook 14) ya se usaron: comparar modelos solo en la validación temporal 2012–2020.
 - La lluvia de Open-Meteo cambia de fuente en 2017. Para bajar datos nuevos usar las coordenadas de `tools/descargar_lluvia_prueba.py` (Aero lleva longitud −68,70).
 - `data/processed/modelo_multimodal/sets_finales/`: train/test en `.npy` y `scaler.pkl` de V3.
