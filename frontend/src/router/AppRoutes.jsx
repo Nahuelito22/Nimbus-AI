@@ -1,22 +1,46 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { toolsFor } from '../utils/roles';
 import LandingPage from '../pages/LandingPage';
-import DashboardPage from '../pages/DashboardPage';
-import LoginPage from '../pages/LoginPage';
-import RegisterPage from '../pages/RegisterPage';
-import AdminPage from '../pages/AdminPage';
-import ForgotPasswordPage from '../pages/ForgotPasswordPage';
-import ResetPasswordPage from '../pages/ResetPasswordPage';
-import VerifyEmailPage from '../pages/VerifyEmailPage';
-import MeteorologistDashboard from '../pages/MeteorologistDashboard';
-import DataPage from '../pages/DataPage';
-import TermsPage from '../pages/TermsPage';
-import PrivacyPage from '../pages/PrivacyPage';
-import ContactPage from '../pages/ContactPage';
+
+// Cada página se descarga recién al entrar: mapas y gráficos pesan más que todo el resto
+const DashboardPage = lazy(() => import('../pages/DashboardPage'));
+const LoginPage = lazy(() => import('../pages/LoginPage'));
+const RegisterPage = lazy(() => import('../pages/RegisterPage'));
+const AdminPage = lazy(() => import('../pages/AdminPage'));
+const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('../pages/VerifyEmailPage'));
+const MeteorologistDashboard = lazy(() => import('../pages/MeteorologistDashboard'));
+const DataPage = lazy(() => import('../pages/DataPage'));
+const TermsPage = lazy(() => import('../pages/TermsPage'));
+const PrivacyPage = lazy(() => import('../pages/PrivacyPage'));
+const ContactPage = lazy(() => import('../pages/ContactPage'));
+
+const TITLES = {
+  '/register': 'Crear cuenta',
+  '/login': 'Iniciar sesión',
+  '/verify-email': 'Verificar tu cuenta',
+  '/recuperar': 'Recuperar tu contraseña',
+  '/restablecer': 'Elegir otra contraseña',
+  '/datos': 'Datos abiertos',
+  '/terminos': 'Términos',
+  '/privacidad': 'Privacidad',
+  '/contacto': 'Contacto',
+  '/admin': 'Administración',
+  '/meteorologist-dashboard': 'Meteorología',
+  '/dashboard': 'Tablero',
+};
 
 function AppRoutes() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = TITLES[pathname] ? `${TITLES[pathname]} · Nimbus` : 'Nimbus · Granizo en Mendoza';
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   // Todos entran al mismo tablero; las herramientas de cada rol están en el menú.
   const home = <Navigate to="/dashboard" replace />;
@@ -26,6 +50,7 @@ function AppRoutes() {
   );
 
   return (
+    <Suspense fallback={<p role="status" className="min-h-[60vh] flex items-center justify-center text-gray-600 dark:text-gray-300">Cargando…</p>}>
     <Routes>
       {/* Landing page for unauthenticated users, redirect for authenticated */}
       <Route path="/" element={user ? home : <LandingPage />} />
@@ -54,6 +79,7 @@ function AppRoutes() {
       
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
+    </Suspense>
   );
 }
 
