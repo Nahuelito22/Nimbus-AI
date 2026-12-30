@@ -48,12 +48,12 @@ def test_imagen_publica_no_conserva_la_ubicacion(monkeypatch, imagenes, sufijo, 
     assert os.path.exists(leyenda) is queda
 
 
-def test_producto_de_meteorologo_no_conserva_la_ubicacion(monkeypatch, imagenes):
+def test_producto_de_meteorologo_no_conserva_la_ubicacion(monkeypatch, imagenes, crear_cuenta):
     imagen = imagenes(f'latest_product_prueba_t{UBICACION}.png')
     leyenda = imagenes(f'legend_product_prueba_t{UBICACION}.png')
     monkeypatch.setattr('src.app.get_latest_goes_product', lambda **_: _resultado(imagen, leyenda))
-    with app.app_context():
-        token = create_access_token(identity='prueba@example.com', additional_claims={'role': 'meteorologo'})
+    cuenta = crear_cuenta('meteorologo')
+    token = create_access_token(identity=cuenta.email, additional_claims={'role': cuenta.role})
 
     respuesta = app.test_client().get('/api/meteorologist/satellite-product?product=prueba',
                                       headers={'Authorization': f'Bearer {token}'})
