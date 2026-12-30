@@ -1,6 +1,6 @@
 # Diseño: índice de riesgo de granizo para mañana
 
-Propuesta del 30/12/2026. Etapa 1 (sin alertas automáticas) y etapa 2 (servicio, ruta y registro) implementadas; faltan el tablero y la landing.
+Propuesta del 30/12/2026. Etapas 1 a 3 implementadas (sin alertas automáticas; servicio, ruta y registro; tablero). El registro empezó con el índice del 31/12/2026. Falta la landing.
 
 ## Por qué
 
@@ -70,7 +70,7 @@ Cómo quedó:
 3. Tablero con el índice en lugar del porcentaje de V3.1.
 4. Landing y README con los resultados de los notebooks 12 a 16.
 
-V3.1 se puede dejar en la vista de científico de datos, como historia del proyecto.
+V3.1 queda solo en la vista de meteorólogo, con el aviso de resultado experimental.
 
 ## Para decidir
 
