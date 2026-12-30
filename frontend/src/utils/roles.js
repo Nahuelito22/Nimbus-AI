@@ -10,7 +10,6 @@ export const ROLE_LABELS = {
 // Herramientas que se suman al tablero según el rol. El menú y las rutas salen de esta lista.
 export const TOOLS = [
   { path: '/meteorologist-dashboard', label: 'Meteorología', roles: ['meteorologo', 'admin', 'superadmin'] },
-  { path: '/civil-defense-dashboard', label: 'Defensa Civil', roles: ['defensa_civil', 'admin', 'superadmin'] },
   { path: '/admin', label: 'Administración', roles: ['admin', 'superadmin'] },
 ];
 

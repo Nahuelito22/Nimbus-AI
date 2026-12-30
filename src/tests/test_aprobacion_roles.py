@@ -1,7 +1,12 @@
 import pytest
 from flask_jwt_extended import decode_token
 
-PANEL = "/api/civil-defense/dashboard"
+PANEL = "/api/meteorologist/storm-variables?lat=-32.89&lon=-68.84"
+
+
+@pytest.fixture(autouse=True)
+def sin_pronostico_real(monkeypatch):
+    monkeypatch.setattr("src.app.variables_de_tormenta", lambda lat, lon: {"horas": []})
 
 
 def _entrar(client, cuenta):

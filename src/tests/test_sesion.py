@@ -3,7 +3,12 @@ from flask_jwt_extended import decode_token
 
 from src.database import db
 
-PANEL = "/api/civil-defense/dashboard"
+PANEL = "/api/meteorologist/storm-variables?lat=-32.89&lon=-68.84"
+
+
+@pytest.fixture(autouse=True)
+def sin_pronostico_real(monkeypatch):
+    monkeypatch.setattr("src.app.variables_de_tormenta", lambda lat, lon: {"horas": []})
 
 
 def _entrar(client, cuenta):
@@ -26,7 +31,7 @@ def test_duracion_de_la_sesion(client, crear_cuenta, role, horas):
 
 
 def test_suspender_corta_la_sesion_abierta(client, crear_cuenta):
-    cuenta = crear_cuenta("defensa_civil")
+    cuenta = crear_cuenta("meteorologo")
     token = _entrar(client, cuenta)
     assert _pedir(client, token).status_code == 200
     cuenta.is_suspended = True
@@ -37,7 +42,7 @@ def test_suspender_corta_la_sesion_abierta(client, crear_cuenta):
 
 
 def test_cambiar_el_rol_corta_la_sesion_abierta(client, crear_cuenta):
-    cuenta = crear_cuenta("defensa_civil")
+    cuenta = crear_cuenta("meteorologo")
     token = _entrar(client, cuenta)
     cuenta.role = "user"
     db.session.commit()
@@ -45,7 +50,7 @@ def test_cambiar_el_rol_corta_la_sesion_abierta(client, crear_cuenta):
 
 
 def test_borrar_la_cuenta_corta_la_sesion_abierta(client, crear_cuenta):
-    cuenta = crear_cuenta("defensa_civil")
+    cuenta = crear_cuenta("meteorologo")
     token = _entrar(client, cuenta)
     db.session.delete(cuenta)
     db.session.commit()
