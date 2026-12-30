@@ -13,7 +13,7 @@ const FIGURES = [
 
 function ProblemSection() {
   return (
-    <Section id="problema" number="01" kicker="El problema" title="Una tormenta de minutos puede llevarse la cosecha de un año.">
+    <Section id="problema" number="02" kicker="El problema" title="Una tormenta de minutos puede llevarse la cosecha de un año.">
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-6 md:col-start-4 space-y-5" style={{ color: 'var(--ink-2)' }}>
           <p>

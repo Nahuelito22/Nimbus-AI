@@ -3,24 +3,24 @@ import Section from './Section';
 
 const STEPS = [
   {
-    tag: 'Entrada 1',
-    title: 'Superficie',
-    body: '21 variables diarias: temperatura, precipitación, punto de rocío, presión, ráfagas, radiación. NOAA para el histórico y Open-Meteo para el pronóstico.',
+    tag: 'Entrada',
+    title: 'Pronóstico',
+    body: 'Cada noche, NOAA publica el pronóstico global GEFS. Tomamos la lluvia prevista para mañana, de 9 a 21 h.',
   },
   {
-    tag: 'Entrada 2',
-    title: 'Satélite',
-    body: 'Imágenes infrarrojas GOES (banda 13) recortadas sobre Mendoza: GOES-16 para entrenar y GOES-19 en tiempo real.',
+    tag: 'Lugar',
+    title: 'Cuatro zonas',
+    body: 'Gran Mendoza y Valle de Uco, Este, San Rafael y General Alvear, y Malargüe: donde pudimos evaluarlo.',
   },
   {
-    tag: 'Modelo',
-    title: 'Red multimodal',
-    body: 'Una rama densa para las variables y una convolucional para las imágenes, unidas en una sola salida.',
+    tag: 'Regla',
+    title: 'Tres niveles',
+    body: 'Bajo, medio o alto según cuánta lluvia es mucha para la época. Los cortes se fijaron sin mirar los granizos.',
   },
   {
-    tag: 'Salida',
-    title: 'Probabilidad',
-    body: 'Un número entre 0 y 1, no un sí o un no. Cada usuario decide a partir de qué riesgo actúa.',
+    tag: 'Control',
+    title: 'Registro',
+    body: 'Cada índice queda guardado antes de saber qué pasó, para poder medir sus aciertos y errores.',
   },
 ];
 
@@ -28,7 +28,7 @@ const ROLES = ['Usuario general', 'Meteorólogo', 'Defensa Civil', 'Ciencia de d
 
 function HowItWorksSection() {
   return (
-    <Section id="como-funciona" number="04" kicker="Cómo funciona" title="Dos miradas sobre el mismo día, combinadas en una probabilidad.">
+    <Section id="como-funciona" number="05" kicker="Cómo funciona" title="Una regla simple: nada más complejo demostró ganarle.">
       <ol className="grid sm:grid-cols-2 lg:grid-cols-4 border-t rule">
         {STEPS.map((s, i) => (
           <li key={s.title} className={`pt-5 pb-6 pr-6 ${i > 0 ? 'lg:border-l lg:pl-6 rule' : ''}`}>
@@ -42,7 +42,7 @@ function HowItWorksSection() {
         <p className="kicker md:col-span-3">La plataforma</p>
         <div className="md:col-span-9">
           <p style={{ color: 'var(--ink-2)' }}>
-            Una aplicación web con paneles según quién la usa: pronóstico, imágenes satelitales en vivo,
+            Una aplicación web con paneles según quién la usa: índice para mañana, imágenes satelitales,
             reportes en PDF y acceso al dataset.
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">

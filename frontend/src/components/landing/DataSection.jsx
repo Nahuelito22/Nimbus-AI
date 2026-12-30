@@ -14,13 +14,17 @@ const despues = porAnio.filter((d) => d.anio >= 2017).reduce((s, d) => s + d.eve
 
 function DataSection() {
   return (
-    <Section id="datos" number="03" kicker="Los datos" title="Un registro de granizo construido a mano, fecha por fecha.">
+    <Section id="datos" number="04" kicker="Los datos" title="Un registro de granizo construido a mano, fecha por fecha.">
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-6 md:col-start-4 space-y-5" style={{ color: 'var(--ink-2)' }}>
           <p>
             No existía un registro público de granizo por estación para Mendoza. Lo armamos cruzando
             observaciones de NOAA (5 estaciones), variables de Open-Meteo, el portal TuTiempo y una verificación
             manual de noticias y registros históricos entre {resumen.desde} y {resumen.hasta}.
+          </p>
+          <p>
+            En diciembre de 2026 releímos las notas originales y corregimos 21 registros: fechas o estaciones
+            equivocadas, duplicados y casos que faltaban. Los que no pudimos resolver quedaron afuera de estos gráficos.
           </p>
         </div>
       </div>

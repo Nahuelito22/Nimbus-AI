@@ -9,13 +9,13 @@ const celsius = (v) => `${String(v).replace('.', ',').replace('-', '−')} °C`;
 const PANELS = [
   {
     ...granizo,
-    titulo: 'Día con granizo',
-    texto: 'Torres de tormenta compactas: topes por debajo de −40 °C, señal de convección profunda.',
-    alt: 'Imagen infrarroja del 25 de marzo de 2017 con celdas de tormenta compactas y muy frías',
+    titulo: 'Día con granizo reportado',
+    texto: 'Una tormenta grande y compacta al sur de la ciudad de Mendoza, con topes muy por debajo de −40 °C: señal de convección profunda.',
+    alt: 'Imagen infrarroja del 16 de febrero de 2018 con una tormenta grande, compacta y muy fría',
   },
   {
     ...sinGranizo,
-    titulo: 'Día sin granizo',
+    titulo: 'Día sin granizo reportado',
     texto: 'Nubosidad extensa y estratificada: puede ser fría, pero no se organiza en torres.',
     alt: 'Imagen infrarroja del 9 de septiembre de 2017 con nubosidad en bandas, sin celdas convectivas',
   },
@@ -23,7 +23,7 @@ const PANELS = [
 
 function SatelliteSection() {
   return (
-    <Section id="satelite" number="02" kicker="Lo que ve el satélite" title="El granizo se forma en la parte más fría de la nube.">
+    <Section id="satelite" number="03" kicker="Lo que ve el satélite" title="El granizo se forma en la parte más fría de la nube.">
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-6 md:col-start-4 space-y-5" style={{ color: 'var(--ink-2)' }}>
           <p>
@@ -50,7 +50,7 @@ function SatelliteSection() {
         <BrightnessLegend />
         <p className="text-xs max-w-md" style={{ color: 'var(--muted)' }}>
           Ambas imágenes usan la misma escala absoluta. El modelo V3 normalizaba cada imagen por separado,
-          lo que borraba esta diferencia: es uno de los errores que estamos corrigiendo.
+          lo que borraba esta diferencia. El índice actual todavía no usa imágenes.
         </p>
       </div>
     </Section>
