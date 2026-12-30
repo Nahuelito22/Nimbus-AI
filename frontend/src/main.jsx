@@ -4,6 +4,9 @@ import { AuthProvider } from './context/AuthContext'; // La extensión .jsx se r
 import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 import App from './App.jsx';
+import { setUpInstall } from './utils/install';
+
+setUpInstall();
 
 // Si se publicó una versión nueva, los archivos de la anterior ya no existen: se recarga una vez para tomarla
 window.addEventListener('vite:preloadError', (event) => {

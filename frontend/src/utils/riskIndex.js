@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getRiskIndex } from '../api/riskIndex';
 
 // Frecuencias de la evaluación 2025-2026 (tools/niveles_indice.py). "Bajo" no va en verde: no es "sin riesgo".
@@ -23,6 +23,9 @@ export const formatDate = (iso) => {
 
 export const formatRain = (mm) => mm.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 
+// en-CA escribe la fecha como 2026-12-31, igual que el servidor
+const todayInMendoza = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Mendoza' });
+
 /** { data, status, reload }; status: cargando, error, ok, sin_dato o fuera_de_temporada. */
 export const useRiskIndex = () => {
   const [state, setState] = useState({ data: null, status: 'cargando' });
@@ -38,6 +41,26 @@ export const useRiskIndex = () => {
   }, []);
 
   useEffect(reload, [reload]);
+
+  // Con la página abierta de un día para el otro, "hoy" y "mañana" quedarían corridos: se pide de nuevo, una vez por día
+  const target = state.data?.fecha_objetivo;
+  const reloadedOn = useRef(null);
+  useEffect(() => {
+    if (!target) return undefined;
+    const check = () => {
+      const today = todayInMendoza();
+      if (document.visibilityState === 'visible' && today >= target && reloadedOn.current !== today) {
+        reloadedOn.current = today;
+        reload();
+      }
+    };
+    const timer = setInterval(check, 60000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [target, reload]);
 
   return { ...state, reload };
 };
