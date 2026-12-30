@@ -52,6 +52,10 @@ Un índice **bajo, medio o alto** para mañana, por zona, según la lluvia que G
 3. Ruta nueva `GET /api/indice-riesgo`, con zonas, nivel, milímetros, corrida usada, fecha objetivo y versión de la regla.
 4. Las lecturas se comparan en un test con valores ya guardados en `data/processed/gefs_operativo_2025_2026.csv.gz`.
 
+## El índice de hoy
+
+Desde el 30/12/2026 la misma ruta devuelve en `hoy` el índice que se había registrado ayer para hoy, o `null` si falta. No se recalcula ni se corrige: así el registro sigue sirviendo para la evaluación. No se publica el historial de días anteriores, porque la búsqueda de granizos se hace sin mirar el índice.
+
 ## Registro diario
 
 Cada índice emitido se guarda con fecha y hora **antes** de saber qué pasó. Así, al final de la temporada hay una evaluación realmente independiente, que es lo que hoy falta. El disco del Space de Hugging Face puede borrarse al reiniciar, así que conviene guardarlo en la base de datos, con una tabla nueva y su migración.

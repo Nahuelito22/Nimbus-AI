@@ -35,6 +35,13 @@ function TomorrowSection() {
         </ul>
       )}
 
+      {data?.hoy && (
+        <p className="border-t rule pt-4" style={{ color: 'var(--ink-2)' }}>
+          <strong className="font-medium" style={{ color: 'var(--ink)' }}>Para hoy, {formatDate(data.hoy.fecha)}:</strong>{' '}
+          {data.hoy.zonas.map((zone) => `${zone.nombre}, ${LEVELS[zone.nivel].label.toLowerCase()}`).join('; ')}. Es el nivel que se calculó ayer.
+        </p>
+      )}
+
       <div className="mt-8 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-7 space-y-3" style={{ color: 'var(--ink-2)' }}>
           <p>

@@ -23,7 +23,7 @@ const ZoneCard = ({ zone }) => {
   return (
     <li className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-gray-900 dark:text-gray-100">{zone.nombre}</h3>
+        <h4 className="font-semibold text-gray-900 dark:text-gray-100">{zone.nombre}</h4>
         <span className={`shrink-0 px-3 py-1 rounded-full border text-sm font-bold ${level.badge} dark:border-gray-600`}>{level.label}</span>
       </div>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Lluvia pronosticada de 9 a 21 h: {formatRain(zone.lluvia_mm)} mm</p>
@@ -32,6 +32,21 @@ const ZoneCard = ({ zone }) => {
   );
 };
 
+const TodaySummary = ({ today }) => (
+  <div className="mb-4 p-4 rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Para hoy, {formatDate(today.fecha)}</h3>
+    <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+      {today.zonas.map((zone) => (
+        <li key={zone.id} className="flex items-center gap-2">
+          <span>{zone.nombre}</span>
+          <span className={`px-2 py-0.5 rounded-full border text-sm font-bold ${LEVELS[zone.nivel].badge}`}>{LEVELS[zone.nivel].label}</span>
+        </li>
+      ))}
+    </ul>
+    <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">Es el nivel que se calculó ayer. No se actualiza con lo que pasa durante el día.</p>
+  </div>
+);
+
 const RiskIndexPanel = () => {
   const { data, status, reload } = useRiskIndex();
 
@@ -39,11 +54,15 @@ const RiskIndexPanel = () => {
     <section className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 p-4 sm:p-6 rounded-lg shadow-md" aria-labelledby="indice-titulo">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="indice-titulo" className="text-xl font-bold text-gray-900 dark:text-gray-100">
-          Riesgo de granizo{data ? ` para el ${formatDate(data.fecha_objetivo)}` : ' para mañana'}
+          Riesgo de granizo
         </h2>
         <span className="px-2 py-0.5 rounded border border-amber-400 dark:border-amber-600 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-100 text-sm font-semibold">Experimental</span>
       </div>
       <p className="mt-1 mb-4 text-gray-600 dark:text-gray-300">Nivel relativo para la época, de noviembre a marzo. No es una probabilidad ni una alerta.</p>
+
+      {data?.hoy && <TodaySummary today={data.hoy} />}
+
+      <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-100">Para mañana{data && `, ${formatDate(data.fecha_objetivo)}`}</h3>
 
       <div aria-live="polite">
         {status !== 'ok' && (

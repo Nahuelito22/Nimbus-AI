@@ -32,6 +32,7 @@ def base(app, monkeypatch):
 
 def reiniciar():
     ir._memoria.clear()
+    ir._hoy.clear()
     ir._ultimo_error.update(fecha=None, momento=0.0)
 
 
@@ -49,6 +50,23 @@ def test_registra_una_sola_vez(base):
     assert r["registrado"] is True
     assert len(base) == 1 and IndiceRiesgo.query.count() == 4
     assert all(f.emitido_en for f in IndiceRiesgo.query)
+
+
+def test_hoy_muestra_lo_que_se_habia_emitido(base, monkeypatch):
+    emitido = ir.indice_para_manana(VERANO)
+    assert emitido["hoy"] is None  # el primer día no hay nada registrado de ayer
+    monkeypatch.setattr(ir, "leer_lluvia", lambda corrida: {z: 9.0 for z in LLUVIA})
+    for _ in range(2):  # la segunda vez sale de la memoria
+        r = ir.indice_para_manana(VERANO + ir.timedelta(days=1))
+        assert r["hoy"] == {"fecha": "2027-01-11", "zonas": emitido["zonas"]}
+        assert {z["nivel"] for z in r["zonas"]} == {"alto"}
+    assert IndiceRiesgo.query.count() == 8
+
+
+def test_hoy_tambien_el_ultimo_dia_de_la_temporada(base):
+    ir.indice_para_manana(datetime(2027, 3, 30, 15, tzinfo=timezone.utc))
+    r = ir.indice_para_manana(datetime(2027, 3, 31, 15, tzinfo=timezone.utc))
+    assert r["estado"] == "fuera_de_temporada" and r["hoy"]["fecha"] == "2027-03-31"
 
 
 def test_el_dia_se_cuenta_en_hora_de_mendoza(base):
