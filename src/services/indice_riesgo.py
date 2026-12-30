@@ -30,6 +30,7 @@ NOTA_MALARGUE = "En esta zona hubo solo 4 granizos en la evaluación: el nivel e
 
 _candado = threading.Lock()
 _memoria = {}  # último índice calculado por este proceso
+_hoy = {}  # {fecha: mm por zona} del índice que se emitió ayer para hoy
 _ultimo_error = {"fecha": None, "momento": 0.0}
 
 
@@ -130,6 +131,29 @@ def _obtener(fecha, corrida):
         return dict(_memoria["mm"]), _memoria["registrado"]
 
 
+def _zonas(mm):
+    return [
+        {"id": z, "nombre": datos[0], "nivel": nivel(mm[z]), "lluvia_mm": mm[z], "nota": NOTA_MALARGUE if z == "malargue" else None}
+        for z, datos in ZONAS.items()
+    ]
+
+
+def indice_de_hoy(fecha):
+    """El índice que se registró ayer para hoy, o None. Nunca se recalcula: es lo que se había dicho antes del día."""
+    if fecha not in _hoy:
+        try:
+            mm = _leer_registro(fecha)
+        except Exception as e:
+            db.session.rollback()
+            app_logger.error(f"Índice de riesgo: no se pudo leer el de hoy: {type(e).__name__}")
+            mm = None
+        if mm is None:
+            return None
+        _hoy.clear()
+        _hoy[fecha] = mm
+    return {"fecha": fecha.isoformat(), "zonas": _zonas(_hoy[fecha])}
+
+
 def indice_para_manana(ahora=None):
     """Respuesta de la API. `estado`: "ok", "fuera_de_temporada" o "sin_dato"."""
     hoy = (ahora or datetime.now(timezone.utc)).astimezone(HORA_LOCAL).date()
@@ -138,6 +162,7 @@ def indice_para_manana(ahora=None):
     salida = {
         "estado": "ok", "fecha_objetivo": fecha.isoformat(), "experimental": True,
         "version_regla": VERSION_REGLA, "corrida_utc": None, "registrado": False, "zonas": [],
+        "hoy": indice_de_hoy(hoy),
         "aviso": "Índice experimental: no es una probabilidad ni una alerta. "
                  "Para alertas oficiales, consultá al SMN y a Defensa Civil.",
     }
@@ -147,8 +172,5 @@ def indice_para_manana(ahora=None):
     if mm is None:
         return {**salida, "estado": "sin_dato"}
     salida["corrida_utc"] = corrida.isoformat() + "Z"
-    salida["zonas"] = [
-        {"id": z, "nombre": datos[0], "nivel": nivel(mm[z]), "lluvia_mm": mm[z], "nota": NOTA_MALARGUE if z == "malargue" else None}
-        for z, datos in ZONAS.items()
-    ]
+    salida["zonas"] = _zonas(mm)
     return salida
