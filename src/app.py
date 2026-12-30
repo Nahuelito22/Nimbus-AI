@@ -26,7 +26,7 @@ from src.services.report_service import generate_report_pdf
 from src.services.tormenta import variables_de_tormenta
 from flask_cors import CORS
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt
+from flask_jwt_extended import JWTManager, jwt_required, get_jwt
 from flask_migrate import Migrate
 
 # Importaciones existentes
@@ -47,7 +47,7 @@ from src.services.admin_services import (
     unban_user_service
 )
 from src.api.indice_riesgo_api import indice_riesgo_api
-from src.api.cuentas_api import MSG_CORTA, MSG_DEMASIADOS, contrasena_valida, cuentas_api
+from src.api.cuentas_api import MSG_CORTA, MSG_DEMASIADOS, contrasena_valida, crear_sesion, cuentas_api
 from src.services.intentos import olvidar_intentos, registrar_intento
 
 # 1. Inicialización de la App con configuración de archivos estáticos
@@ -320,22 +320,7 @@ def login():
             # Devolvemos un error específico para que el frontend pueda manejarlo
             return jsonify({"error": "ACCOUNT_NOT_VERIFIED", "msg": "Tu cuenta no ha sido verificada."} ), 401
 
-        # Añadir ID y nombre al token para uso en el frontend
-        additional_claims = {
-            "role": user.rol_efectivo,
-            "id": user.id,
-            "name": user.name,
-            "huella": user.huella_contrasena
-        }
-        if user.solicitud_pendiente:
-            additional_claims["requested_role"] = user.role
-        if user.role in ("admin", "superadmin"):
-            segundos = app.config["JWT_ACCESS_TOKEN_EXPIRES"]
-        else:
-            segundos = app.config["SESION_CUENTA_COMUN_SEGUNDOS"]
-        access_token = create_access_token(identity=user.email, additional_claims=additional_claims,
-                                           expires_delta=timedelta(seconds=segundos))
-        return jsonify(access_token=access_token), 200
+        return jsonify(access_token=crear_sesion(user)), 200
     except Exception as e:
         app_logger.error(f"Error en el login: {type(e).__name__}")
         return jsonify({"msg": "No pudimos iniciar la sesión. Probá de nuevo más tarde."}), 500

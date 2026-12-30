@@ -19,13 +19,15 @@ function Navbar() {
       <>
         {user ? (
           <>
-            <span className={`text-sm ${isMobile ? 'block text-gray-800 dark:text-gray-200 px-3 py-2' : 'text-white inline-block max-w-[12rem] truncate'}`}>Hola, {user.name || user.email}</span>
-            
             {[{ path: '/dashboard', label: 'Tablero' }, { path: '/datos', label: 'Datos' }, ...toolsFor(user)].map(({ path, label }) => (
               <NavLink key={path} to={path} onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>
                 {label}
               </NavLink>
             ))}
+
+            <NavLink to="/cuenta" onClick={isMobile ? closeMobileMenu : undefined} title="Mi cuenta" className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''} ${isMobile ? '' : 'max-w-[12rem] truncate'}`}>
+              {isMobile ? 'Mi cuenta' : (user.name || 'Mi cuenta')}
+            </NavLink>
 
             <button onClick={() => { logout(); closeMobileMenu(); }} className={`px-3 py-1 rounded ${isMobile ? 'w-full text-left text-white bg-red-500' : 'bg-red-600 hover:bg-red-700'}`}>Salir</button>
           </>
@@ -45,7 +47,7 @@ function Navbar() {
     <header className="bg-[#10171a] text-white border-b border-white/10 sticky top-0 z-50">
       <div className="container mx-auto px-4 py-3 flex justify-between items-center">
         <Link to="/" onClick={closeMobileMenu} className="flex items-center space-x-2">
-          <img src="/logo_no_letras.png" alt="Logo" className="h-10 w-auto" />
+          <img src="/logo-nav.webp" alt="Logo" className="h-10 w-auto" />
           <span className="text-lg font-semibold tracking-tight">Nimbus</span>
         </Link>
         <div className="flex items-center">
