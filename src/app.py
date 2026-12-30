@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 from flask import Flask, jsonify, request, send_from_directory, send_file
 import io
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from src.services.report_service import generate_report_pdf
 from src.services.tormenta import variables_de_tormenta
 from flask_cors import CORS
@@ -35,7 +35,7 @@ from src.services.clima import get_clima
 from src.services.news_service import get_news_safe
 from src.services.meteo import get_weather_by_coords, get_clima_by_ip, get_clima_ciudad
 from src.services.orchestration import get_hail_prediction, get_dashboard_weather
-from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images
+from src.services.goes_service import get_latest_goes_image_url, get_latest_goes_product, discard_located_images, read_scan_time
 from src.services.email_service import estado_del_correo, send_verification_email
 from src.database import db  # Importar db desde nuestro archivo database.py
 from src.services.logger import app_logger
@@ -140,7 +140,7 @@ def sesion_ya_no_vale(_header, claims):
 
 @jwt.revoked_token_loader
 def respuesta_sesion_cortada(_header, _claims):
-    return jsonify({"msg": "Tu sesión ya no es válida. Vuelve a iniciar sesión."}), 401
+    return jsonify({"msg": "Tu sesión ya no es válida. Volvé a iniciar sesión."}), 401
 
 # Decorador para proteger rutas y requerir rol de 'superadmin'
 def superadmin_required():
@@ -297,7 +297,7 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user and user.is_suspended:
-            return jsonify({"msg": "Tu cuenta ha sido suspendida. Contacta al administrador."} ), 403
+            return jsonify({"msg": "Tu cuenta ha sido suspendida. Contactá al administrador."} ), 403
 
         # Añadir comprobación de verificación de email
         if user and not user.is_verified:
@@ -378,7 +378,7 @@ def resend_verification():
         db.session.commit()
         
         if not send_verification_email(user.email, user.verification_code):
-            return jsonify({"msg": "No pudimos enviar el código. Intenta de nuevo más tarde."}), 502
+            return jsonify({"msg": "No pudimos enviar el código. Probá de nuevo más tarde."}), 502
 
         return jsonify({"msg": "Se ha enviado un nuevo código de verificación a tu correo."} ), 200
 
@@ -649,13 +649,15 @@ def satellite_image():
         with open(legend_path, "rb") as legend_file:
             legend_data = base64.b64encode(legend_file.read()).decode('utf-8')
         
+        image_time = read_scan_time(image_path)
         discard_located_images(image_path, legend_path)
 
         return jsonify({
             "image": f"data:image/png;base64,{image_data}",
             "legend": f"data:image/png;base64,{legend_data}",
             "timestamp": result["timestamp"],
-            "cached": result.get("cached", False)
+            "cached": result.get("cached", False),
+            "image_time": image_time
         })
         
     except Exception as e:
@@ -725,13 +727,15 @@ def satellite_product():
                 with open(legend_path, "rb") as legend_file:
                     legend_data = base64.b64encode(legend_file.read()).decode('utf-8')
 
+        image_time = read_scan_time(image_path)
         discard_located_images(image_path, legend_path)
 
         return jsonify({
             "image": f"data:image/png;base64,{image_data}",
             "legend": f"data:image/png;base64,{legend_data}" if legend_data else None,
             "timestamp": result["timestamp"],
-            "cached": result.get("cached", False)
+            "cached": result.get("cached", False),
+            "image_time": image_time
         })
 
     except Exception as e:
@@ -914,6 +918,7 @@ def health_check():
     return jsonify({"status": "healthy", "message": "Nimbus API is running!"})
 
 @app.route('/api/disk-usage', methods=['GET'])
+@admin_required()
 def disk_usage():
     """Endpoint para monitorear el uso de disco de imágenes"""
     try:
@@ -945,17 +950,18 @@ def disk_usage():
                             if newest_file is None or file_time > newest_file['time']:
                                 newest_file = {'name': file, 'time': file_time}
         
+        def archivo(info):
+            return info and {"name": info['name'], "date": datetime.fromtimestamp(info['time'], timezone.utc).isoformat()}
+
         return jsonify({
             "total_size_mb": round(total_size / (1024 * 1024), 2),
             "file_count": file_count,
-            "oldest_file": oldest_file['name'] if oldest_file else None,
-            "newest_file": newest_file['name'] if newest_file else None,
-            "max_age_hours": 24,  # Valor por defecto
-            "max_images_per_config": 4,  # Valor por defecto
-            "cache_duration_minutes": 30  # Valor por defecto
+            "oldest_file": archivo(oldest_file),
+            "newest_file": archivo(newest_file)
         })
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app_logger.error(f"Error en disk_usage: {e}")
+        return jsonify({"error": "No se pudo medir el espacio de las imágenes."}), 500
 
 # --- REGISTRO DE BLUEPRINTS ---
 app.register_blueprint(indice_riesgo_api)

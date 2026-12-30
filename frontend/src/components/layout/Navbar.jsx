@@ -34,7 +34,7 @@ function Navbar() {
             <NavLink to="/" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Inicio</NavLink>
             <NavLink to="/datos" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Datos</NavLink>
             <NavLink to="/login" onClick={isMobile ? closeMobileMenu : undefined} className={({ isActive }) => `${linkClass} ${isActive ? activeLinkClass : ''}`}>Iniciar Sesión</NavLink>
-            <NavLink to="/register" onClick={isMobile ? closeMobileMenu : undefined} className={`px-3 py-1 rounded ${isMobile ? 'block text-white bg-[#00809a]' : 'bg-white text-[#10171a] hover:bg-white/90'}`}>Regístrate</NavLink>
+            <NavLink to="/register" onClick={isMobile ? closeMobileMenu : undefined} className={`px-3 py-1 rounded ${isMobile ? 'block text-white bg-[#00809a]' : 'bg-white text-[#10171a] hover:bg-white/90'}`}>Registrate</NavLink>
           </>
         )}
       </>

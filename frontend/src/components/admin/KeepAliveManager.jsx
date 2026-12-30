@@ -12,7 +12,7 @@ function KeepAliveManager() {
                 const data = await getKeepAliveStatus();
                 setIsEnabled(data.is_enabled);
             } catch (err) {
-                setError('No se pudo obtener el estado del servicio. Asegúrate de tener permisos de Superadmin.');
+                setError('No se pudo obtener el estado del servicio. Asegurate de tener permisos de Superadmin.');
                 console.error(err);
             } finally {
                 setIsLoading(false);
@@ -42,7 +42,7 @@ function KeepAliveManager() {
             <p className="text-gray-400 mb-4">
                 Esta función envía una petición automática cada 45 horas al contenedor del modelo de IA en Hugging Face para evitar que se suspenda por inactividad.
             </p>
-            {error && <p className="text-red-500 mb-4">{error}</p>}
+            {error && <p className="text-red-500 dark:text-red-400 mb-4">{error}</p>}
             <div className="flex items-center justify-between">
                 <div className="text-white">
                     <span>Estado actual: </span>

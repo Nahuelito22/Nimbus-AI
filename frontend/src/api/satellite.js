@@ -1,46 +1,19 @@
 const API_URL = import.meta.env.VITE_API_URL + '/api';
 
-export const getSatelliteImage = async (band, palette, opts = {}) => {
-  try {
-    const params = new URLSearchParams();
-    params.append('band', band);
-    params.append('palette', palette || 'inferno');
-
-    if (opts.forceRefresh) params.append('force_refresh', 'true');
-
-    if (opts.showMarker) {
-      params.append('show_marker', 'true');
-      if (typeof opts.lat === 'number' && typeof opts.lon === 'number') {
-        params.append('lat', String(opts.lat));
-        params.append('lon', String(opts.lon));
-      }
-    } else {
-      params.append('show_marker', 'false');
-    }
-
-    const url = `${API_URL}/satellite-image?${params.toString()}`;
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      let errorData = {};
-      try {
-        errorData = await response.json();
-      } catch (e) {
-        /* ignore parse error */
-      }
-      throw new Error(errorData.error || 'No se pudo cargar la imagen del radar.');
-    }
-
-    // La respuesta del backend ya debería ser un JSON con las URLs en base64
-    // o rutas relativas que el proxy manejará.
-    return response.json();
-
-  } catch (err) {
-    console.error('Error en getSatelliteImage:', err);
-    throw err;
+/** Imagen más reciente; si se pasa una ubicación, el servidor la marca y no la guarda. */
+export const getSatelliteImage = async (band, palette, location = null) => {
+  const params = new URLSearchParams({ band, palette });
+  if (location) {
+    params.append('lat', location.lat);
+    params.append('lon', location.lon);
   }
+  const response = await fetch(`${API_URL}/satellite-image?${params}`).catch((err) => {
+    console.error('Error en getSatelliteImage:', err);
+    throw new Error('No se pudo conectar con el servidor. Verificá tu conexión.');
+  });
+  if (!response.ok) throw new Error('No se pudo cargar la imagen satelital. Probá de nuevo en unos minutos.');
+  return response.json();
 };
-
 
 export const getSatelliteProduct = async (productId, coords, opts = {}) => {
   try {
@@ -75,7 +48,7 @@ export const getSatelliteProduct = async (productId, coords, opts = {}) => {
       let errorData = {};
       try {
         errorData = await response.json();
-      } catch (e) {
+      } catch {
         // Si la respuesta no es JSON, usa el texto de estado
         errorData.error = response.statusText;
       }

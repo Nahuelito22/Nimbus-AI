@@ -25,7 +25,7 @@ describe('Navbar Component', () => {
     render(<Navbar />);
 
     expect(screen.getByText('Iniciar Sesión')).toBeInTheDocument();
-    expect(screen.getByText('Regístrate')).toBeInTheDocument();
+    expect(screen.getByText('Registrate')).toBeInTheDocument();
     expect(screen.queryByText(/Hola,/)).not.toBeInTheDocument();
   });
 

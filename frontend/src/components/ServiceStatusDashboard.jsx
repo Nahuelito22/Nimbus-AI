@@ -44,12 +44,12 @@ const ServiceStatusDashboard = () => {
         const responseData = serviceKey === 'logs' ? (result.data?.logs || result.data) : result.data;
 
         return (
-            <div className={`mt-4 p-4 rounded-lg ${result.status === 'success' ? 'bg-green-100' : 'bg-red-100'}`}>
+            <div className={`mt-4 p-4 rounded-lg ${result.status === 'success' ? 'bg-green-100 dark:bg-green-950' : 'bg-red-100 dark:bg-red-950'}`}>
                 <div className="flex justify-between items-center">
-                    <span className={`font-bold ${result.status === 'success' ? 'text-green-800' : 'text-red-800'}`}>
+                    <span className={`font-bold ${result.status === 'success' ? 'text-green-800 dark:text-green-200' : 'text-red-800 dark:text-red-200'}`}>
                         {result.status === 'success' ? 'Éxito' : 'Error'}
                     </span>
-                    <span className="text-sm text-gray-600">Latencia: {result.latency} ms</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Latencia: {result.latency} ms</span>
                 </div>
                 <pre className="mt-2 text-xs text-left bg-gray-800 text-white p-3 rounded-md overflow-auto max-h-60">
                     {typeof responseData === 'string' ? responseData : JSON.stringify(responseData || { message: result.message }, null, 2)}
@@ -59,12 +59,12 @@ const ServiceStatusDashboard = () => {
     };
 
     return (
-        <div className="bg-white text-gray-800 shadow-lg rounded-lg p-6 mt-6">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Panel de Estado de Servicios</h2>
+        <div className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 shadow-lg rounded-lg p-6 mt-6">
+            <h2 className="text-2xl font-bold mb-6 text-gray-800 dark:text-gray-100 border-b pb-2 dark:border-gray-600">Panel de Estado de Servicios</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {services.map(service => (
-                    <div key={service.name} className="bg-gray-50 text-gray-800 p-5 rounded-xl shadow">
-                        <h3 className="text-lg font-semibold text-gray-700">{service.name}</h3>
+                    <div key={service.name} className="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 p-5 rounded-xl shadow">
+                        <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200">{service.name}</h3>
                         <button
                             onClick={service.test}
                             disabled={loading[service.serviceKey]}
