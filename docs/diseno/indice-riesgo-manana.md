@@ -63,6 +63,8 @@ Cómo quedó:
 - Solo registra el backend publicado. Una prueba local calcula el índice, pero no lo guarda.
 - Los días faltantes no se completan después: dejarían de ser índices emitidos antes.
 
+La evaluación de la temporada está fijada en `docs/investigacion/protocolo-indice-temporada-2026-2027.md`.
+
 ## Etapas
 
 1. **Quitar el lenguaje de alerta** del panel de Defensa Civil y del tablero, y marcar V3.1 como experimental. Es un cambio chico y se puede publicar solo.
