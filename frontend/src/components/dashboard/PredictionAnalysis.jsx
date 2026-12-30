@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getPredictionWithDetails } from '../../api/professional';
 import Gauge from './Gauge';
+import ExperimentalNotice from './ExperimentalNotice';
 
 // Componente para mostrar los datos de entrada del modelo
 const ModelInputTable = ({ data }) => {
@@ -67,8 +68,9 @@ function PredictionAnalysis({ coords, onGenerateReport, isGeneratingReport, repo
 
                 {predictionData && (
                     <div>
-                        <h3 className="text-lg font-semibold text-center">Probabilidad de Granizo</h3>
+                        <h3 className="text-lg font-semibold text-center">Salida del modelo V3.1</h3>
                         <Gauge probability={predictionData.prediction_output.probabilidad_granizo} />
+                        <ExperimentalNotice />
                         <h3 className="text-lg font-semibold mt-4">Datos Enviados al Modelo</h3>
                         <ModelInputTable data={predictionData.model_input} />
                     </div>
