@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Nimbus · Granizo en Mendoza",
+  "short_name": "Nimbus",
+  "description": "Índice experimental de riesgo de granizo en Mendoza. No es una alerta oficial.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10171a",
+  "theme_color": "#10171a",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-recortable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
