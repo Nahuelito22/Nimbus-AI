@@ -63,7 +63,13 @@ function RegisterPage() {
         dataToSend.interestDescription = formData.interestDescription;
       }
 
-      await registerUser(dataToSend);
+      const data = await registerUser(dataToSend);
+
+      // La cuenta ya existe aunque el correo falle: la página de verificación permite pedir otro código
+      if (data.correo_enviado === false) {
+        navigate('/verify-email', { state: { email: formData.email, emailFailed: true } });
+        return;
+      }
 
       setSuccess('Registro exitoso. Revisa tu correo para verificar tu cuenta.');
       

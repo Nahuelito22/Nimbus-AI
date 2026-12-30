@@ -58,7 +58,7 @@ Jest está configurado pero no instalado (no figura en `package.json`), así que
 - Rama de trabajo: `Nahuel_Develop`. Cada cambio va en una rama propia → commit → PR contra `Nahuel_Develop`. Nahuel revisa y mergea; después, un PR de `Nahuel_Develop` a `main` para publicar.
 - Pedir autorización antes de commitear o abrir un PR, salvo que Nahuel la dé al empezar la sesión.
 - Lo que se instale (skills, MCP, hooks) va a nivel proyecto (`.claude/`, `.mcp.json`); nunca a nivel usuario.
-- Nunca commitear secretos. `.env` está ignorado; el remote `space` tiene un token de HF en la URL y no debe copiarse a ningún archivo.
+- Nunca commitear secretos. `.env` está ignorado; el token de HF para publicar en el remote `space` va en el administrador de credenciales de Git, nunca en la URL ni en un archivo.
 - La landing (`frontend/src/components/landing/`) usa tokens propios en `.landing` (`src/index.css`). Sus datos se generan con `tools/build_landing_assets.py`: no editar `landingData.js` a mano.
 
 ## NASA Space Apps 2026 (14–15/11, Mendoza)

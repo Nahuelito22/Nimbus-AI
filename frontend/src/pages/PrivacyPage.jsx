@@ -32,7 +32,7 @@ function PrivacyPage() {
 
         <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 pt-4">4. Servicios externos</h2>
         <ul className="list-disc list-inside space-y-2 pl-4">
-          <li><strong>Brevo</strong> recibe su correo electrónico para enviarle el código de verificación.</li>
+          <li><strong>Brevo</strong> recibe su correo electrónico para enviarle el código de verificación. También registra si ese correo se entregó y se abrió.</li>
           <li><strong>Vercel</strong> aloja la web y <strong>Hugging Face</strong> aloja el servidor y el modelo. Los datos de las cuentas están en una base de datos alojada por un proveedor externo.</li>
           <li>Su navegador descarga las tipografías de <strong>Google Fonts</strong>, los mapas de <strong>OpenStreetMap</strong> y, en algunas vistas profesionales, íconos de cdnjs, unpkg y GitHub.</li>
         </ul>
