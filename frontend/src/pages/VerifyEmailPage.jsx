@@ -72,7 +72,7 @@ function VerifyEmailPage() {
       } else {
         setError(data.msg || "Error en la verificación. Probá de nuevo.");
       }
-    } catch (err) {
+    } catch {
       setError("No se pudo conectar al servidor. Probá más tarde.");
     }
   };
