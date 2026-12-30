@@ -1,10 +1,12 @@
 import requests
 import atexit
+from datetime import datetime, timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
 from src.models import SystemSetting
 from src.database import db
 from src.config import Config
 from src.services.logger import app_logger
+from src.services.indice_riesgo import indice_para_manana
 
 def ping_huggingface_space(app):
     """
@@ -34,6 +36,14 @@ def ping_huggingface_space(app):
         except Exception as e:
             app_logger.error(f"Scheduler: Ocurrió un error inesperado durante el ping a Hugging Face: {e}")
 
+def registrar_indice_riesgo(app):
+    """Asegura que el índice de mañana quede registrado aunque nadie entre a la web."""
+    with app.app_context():
+        try:
+            indice_para_manana()
+        except Exception as e:
+            app_logger.error(f"Scheduler: error al registrar el índice de riesgo: {e}")
+
 scheduler = BackgroundScheduler(daemon=True)
 
 def init_scheduler(app):
@@ -50,6 +60,16 @@ def init_scheduler(app):
         replace_existing=True
     )
     
+    scheduler.add_job(
+        func=lambda: registrar_indice_riesgo(app),
+        trigger='interval',
+        hours=1,
+        next_run_time=datetime.now(scheduler.timezone) + timedelta(minutes=2),
+        id='indice_riesgo_job',
+        name='Registrar el índice de riesgo de mañana',
+        replace_existing=True
+    )
+
     try:
         scheduler.start()
         app_logger.info("Scheduler iniciado exitosamente. El ping a Hugging Face se ejecutará cada 45 horas si está activado.")

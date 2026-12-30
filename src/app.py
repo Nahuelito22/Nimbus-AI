@@ -48,6 +48,7 @@ from src.services.admin_services import (
     unban_user_service
 )
 from src.api.data_scientist_api import data_scientist_api
+from src.api.indice_riesgo_api import indice_riesgo_api
 
 # 1. Inicialización de la App con configuración de archivos estáticos
 app = Flask(__name__, 
@@ -978,6 +979,7 @@ def disk_usage():
 
 # --- REGISTRO DE BLUEPRINTS ---
 app.register_blueprint(data_scientist_api)
+app.register_blueprint(indice_riesgo_api)
 
 # --- LÓGICA PARA CONFIGURAR SUPERADMIN ---
 def setup_superadmin(app_instance):
