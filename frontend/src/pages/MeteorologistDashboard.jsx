@@ -38,7 +38,7 @@ function MeteorologistDashboard() {
     };
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="p-6 bg-gray-50 text-gray-800 min-h-screen">
             <h1 className="text-3xl font-bold mb-8 text-gray-800">Dashboard del Meteorólogo</h1>
             
             {/* 2. Nueva estructura de layout con dos filas */}
@@ -46,7 +46,7 @@ function MeteorologistDashboard() {
 
                 {/* Fila Superior: Mapa y Predicción */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="h-[500px] bg-white rounded-lg shadow-md">
+                    <div className="h-[500px] bg-white text-gray-800 rounded-lg shadow-md">
                         <MapComponent 
                             coords={coords} 
                             onMapClick={handleMapClick}

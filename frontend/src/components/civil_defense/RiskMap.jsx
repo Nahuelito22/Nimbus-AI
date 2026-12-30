@@ -21,7 +21,7 @@ const RiskMap = ({ riskZones, onManualZoneDrawn, drawKey }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-inner">
+    <div className="bg-white text-gray-800 p-6 rounded-lg shadow-inner">
       <h2 className="text-2xl font-bold text-gray-800 mb-4">Mapa de Zonas Marcadas</h2>
       <div className="h-96 w-full rounded-md" style={{ height: '600px' }}>
         <MapContainer center={mendozaPosition} zoom={9} style={{ height: '100%', width: '100%' }}>

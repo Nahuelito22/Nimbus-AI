@@ -78,7 +78,7 @@ function RegisterPage() {
 
   return (
     <div className="flex justify-center items-center pt-10">
-      <section className="max-w-md w-full bg-white p-8 rounded-lg shadow-md">
+      <section className="max-w-md w-full bg-white text-gray-800 p-8 rounded-lg shadow-md">
         <h2 className="text-2xl font-bold mb-6 text-center">Crear Cuenta</h2>
         <form onSubmit={handleSubmit}>
           {error && (

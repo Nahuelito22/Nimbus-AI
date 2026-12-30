@@ -66,12 +66,12 @@ function DataScientistDashboard() {
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <h1 className="text-3xl font-bold text-gray-800">Dashboard del Científico de Datos</h1>
+      <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Dashboard del Científico de Datos</h1>
       
       {error && <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4">Error: {error}</div>}
 
       {/* Sección de Vista Previa y Descarga */}
-      <div className="bg-white p-4 rounded-lg shadow-md">
+      <div className="bg-white text-gray-800 p-4 rounded-lg shadow-md">
         <div className="flex justify-between items-center mb-3">
           <h2 className="text-xl font-semibold">Vista Previa del Dataset</h2>
           <a href="/api/ds/download-csv" className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm font-medium" download>Descargar Dataset Completo</a>
@@ -81,7 +81,7 @@ function DataScientistDashboard() {
 
       {/* Sección Principal Interactiva */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1 bg-white p-4 rounded-lg shadow-md space-y-4">
+        <div className="lg:col-span-1 bg-white text-gray-800 p-4 rounded-lg shadow-md space-y-4">
           <div>
             <h2 className="text-xl font-semibold mb-3">Filtros</h2>
             <DataFilterPanel dateRange={filterOptions?.dateRange} onDateChange={setDateRange} onSubmit={handleFilterSubmit} isLoading={isDataLoading} />
@@ -93,7 +93,7 @@ function DataScientistDashboard() {
           </div>
         </div>
 
-        <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-md">
+        <div className="lg:col-span-2 bg-white text-gray-800 p-4 rounded-lg shadow-md">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-xl font-semibold">Datos Filtrados</h2>
             <button onClick={handleDownload} disabled={isDownloading || filteredData.length === 0} className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium disabled:bg-blue-300 disabled:cursor-not-allowed">
@@ -105,7 +105,7 @@ function DataScientistDashboard() {
       </div>
 
       {/* Sección de Arquitectura del Modelo */}
-      <div className="bg-white p-4 rounded-lg shadow-md">
+      <div className="bg-white text-gray-800 p-4 rounded-lg shadow-md">
         <h2 className="text-xl font-semibold mb-3">Arquitectura del Modelo Nimbus AI</h2>
         <ModelArchitectureDiagram />
       </div>

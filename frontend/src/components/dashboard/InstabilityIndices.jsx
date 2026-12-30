@@ -81,7 +81,7 @@ function InstabilityIndices({ coords }) { // Recibe coords
 
     if (loading) {
         return (
-            <div className="bg-white p-6 rounded-lg shadow-md">
+            <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
                 <h2 className="text-xl font-semibold mb-4">Índices de Inestabilidad</h2>
                 <div className="h-48 flex items-center justify-center">Cargando índices...</div>
             </div>
@@ -90,7 +90,7 @@ function InstabilityIndices({ coords }) { // Recibe coords
 
     if (error) {
         return (
-            <div className="bg-white p-6 rounded-lg shadow-md">
+            <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
                 <h2 className="text-xl font-semibold mb-4">Índices de Inestabilidad</h2>
                 <div className="h-48 flex items-center justify-center text-red-500">{error}</div>
             </div>
@@ -102,17 +102,17 @@ function InstabilityIndices({ coords }) { // Recibe coords
     const { current, forecast } = indicesData;
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md">
+        <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">Índices de Inestabilidad</h2>
             
             {/* Current Values */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <div className="text-center p-4 bg-gray-50 text-gray-800 rounded-lg">
                     <h3 className="text-lg font-medium text-gray-600">CAPE</h3>
                     <p className={`text-4xl font-bold ${getCapeColor(current.cape)}`}>{Math.round(current.cape)}</p>
                     <p className="text-sm text-gray-500">J/kg</p>
                 </div>
-                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                <div className="text-center p-4 bg-gray-50 text-gray-800 rounded-lg">
                     <h3 className="text-lg font-medium text-gray-600">Lifted Index (LI)</h3>
                     <p className={`text-4xl font-bold ${getLiColor(current.li)}`}>{current.li.toFixed(1)}</p>
                     <p className="text-sm text-gray-500">K</p>
