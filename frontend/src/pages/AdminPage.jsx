@@ -12,6 +12,14 @@ import ServiceStatusDashboard from '../components/ServiceStatusDashboard';
 import DiskUsageMonitor from '../components/DiskUsageMonitor';
 import SiteStats from '../components/SiteStats'; // 1. Importar SiteStats
 import KeepAliveManager from '../components/admin/KeepAliveManager';
+import { ROLE_LABELS, isPendingRequest } from '../utils/roles';
+
+// El enlace lo escribe quien se registra: solo se vuelve clicable si es una dirección web.
+const ProfileLink = ({ url }) => {
+    if (!url) return 'No especificado';
+    if (!/^https?:\/\//i.test(url)) return url;
+    return <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">{url}</a>;
+};
 
 function AdminPage() {
     const { user: currentUser } = useAuth();
@@ -119,11 +127,13 @@ function AdminPage() {
         if (user.is_suspended) {
             return <span className="bg-red-200 text-red-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Suspendido</span>;
         }
-        if (user.is_verified) {
-            return <span className="bg-green-100 text-green-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Aprobado</span>;
-        } else {
-            return <span className="bg-yellow-100 text-yellow-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Pendiente</span>;
+        if (!user.is_verified) {
+            return <span className="bg-gray-200 text-gray-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Correo sin verificar</span>;
         }
+        if (isPendingRequest(user)) {
+            return <span className="bg-yellow-100 text-yellow-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Espera aprobación</span>;
+        }
+        return <span className="bg-green-100 text-green-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">Activo</span>;
     };
 
     const renderUserActions = (user) => {
@@ -139,7 +149,7 @@ function AdminPage() {
             <div className="flex items-center">
                 <button onClick={() => openDetailsModal(user)} className="text-indigo-600 hover:text-indigo-800 mr-3 text-sm font-semibold">Ver Detalles</button>
                 
-                {!user.is_verified && (
+                {isPendingRequest(user) && (
                     <button onClick={() => handleApprove(user.id)} className="text-green-600 hover:text-green-800 mr-3 text-sm font-semibold">Aprobar</button>
                 )}
 
@@ -162,8 +172,12 @@ function AdminPage() {
         if (roleFilter === 'all') {
             return true;
         }
+        if (roleFilter === 'pending') {
+            return isPendingRequest(user);
+        }
         return user.role === roleFilter;
     });
+    const pendingCount = users.filter(isPendingRequest).length;
 
     return (
         <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
@@ -177,7 +191,7 @@ function AdminPage() {
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-semibold">Gestión de Usuarios</h2>
                     <div>
-                        <label htmlFor="role-filter" className="mr-2 font-medium text-sm">Filtrar por rol:</label>
+                        <label htmlFor="role-filter" className="mr-2 font-medium text-sm">Mostrar:</label>
                         <select
                             id="role-filter"
                             value={roleFilter}
@@ -185,6 +199,7 @@ function AdminPage() {
                             className="px-3 py-1 border rounded-md text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
                         >
                             <option value="all">Todos</option>
+                            <option value="pending">Esperan aprobación ({pendingCount})</option>
                             <option value="user">Usuario</option>
                             <option value="admin">Administrador</option>
                             <option value="superadmin">Superadmin</option>
@@ -218,7 +233,7 @@ function AdminPage() {
                                 <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                                     <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{user.name}</td>
                                     <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{user.email}</td>
-                                    <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{user.role}</td>
+                                    <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{ROLE_LABELS[user.role] ?? user.role}</td>
                                     <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{renderUserStatus(user)}</td>
                                     <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-700">{renderUserActions(user)}</td>
                                 </tr>
@@ -262,7 +277,7 @@ function AdminPage() {
                         <h3 className="text-xl font-bold mb-4">Detalles de {selectedUserForDetails.name}</h3>
                         <div className="space-y-2 text-sm">
                             <p><strong>Email:</strong> {selectedUserForDetails.email}</p>
-                            <p><strong>Rol Solicitado:</strong> {selectedUserForDetails.role}</p>
+                            <p><strong>Rol:</strong> {ROLE_LABELS[selectedUserForDetails.role] ?? selectedUserForDetails.role}</p>
                             <hr className="my-3"/>
                             
                             {selectedUserForDetails.role === 'defensa_civil' && (
@@ -270,6 +285,7 @@ function AdminPage() {
                                     <h4 className="text-md font-semibold mt-2">Información de Defensa Civil</h4>
                                     <p><strong>Institución:</strong> {selectedUserForDetails.institution || 'No especificado'}</p>
                                     <p><strong>Legajo:</strong> {selectedUserForDetails.employee_id || 'No especificado'}</p>
+                                    <p><strong>Correo institucional:</strong> {selectedUserForDetails.institutional_email || 'No especificado'}</p>
                                 </>
                             )}
 
@@ -278,7 +294,7 @@ function AdminPage() {
                                     <h4 className="text-md font-semibold mt-2">Información de Meteorólogo</h4>
                                     <p><strong>Matrícula Profesional:</strong> {selectedUserForDetails.license_number || 'No especificado'}</p>
                                     <p><strong>Lugar de Trabajo:</strong> {selectedUserForDetails.workplace || 'No especificado'}</p>
-                                    <p><strong>Perfil de LinkedIn:</strong> {selectedUserForDetails.linkedin_profile ? <a href={selectedUserForDetails.linkedin_profile} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">{selectedUserForDetails.linkedin_profile}</a> : 'No especificado'}</p>
+                                    <p><strong>Perfil de LinkedIn:</strong> <ProfileLink url={selectedUserForDetails.linkedin_profile} /></p>
                                 </>
                             )}
 
@@ -286,7 +302,8 @@ function AdminPage() {
                                 <>
                                     <h4 className="text-md font-semibold mt-2">Información de Científico de Datos</h4>
                                     <p><strong>Organización:</strong> {selectedUserForDetails.organization || 'No especificado'}</p>
-                                    <p><strong>Perfil de GitHub:</strong> {selectedUserForDetails.github_profile ? <a href={selectedUserForDetails.github_profile} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">{selectedUserForDetails.github_profile}</a> : 'No especificado'}</p>
+                                    <p><strong>Perfil de GitHub:</strong> <ProfileLink url={selectedUserForDetails.github_profile} /></p>
+                                    <p><strong>Motivo:</strong> {selectedUserForDetails.interest_description || 'No especificado'}</p>
                                 </>
                             )}
                         </div>

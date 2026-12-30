@@ -17,3 +17,25 @@ def app():
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+@pytest.fixture
+def crear_cuenta(app):
+    """Crea cuentas verificadas en la base en memoria y las borra al terminar."""
+    from src.database import db
+    from src.models.user import User
+    creadas = []
+
+    def crear(role, email=None, password="secreta123", role_status="approved"):
+        email = email or f"{role}@example.com"
+        user = User(name="Prueba", email=email, role=role, role_status=role_status, is_verified=True)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        creadas.append(email)
+        return user
+
+    with app.app_context():
+        db.create_all()
+        yield crear
+        User.query.filter(User.email.in_(creadas)).delete()
+        db.session.commit()

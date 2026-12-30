@@ -155,6 +155,11 @@ function RegisterPage() {
               <option value="meteorologo">Meteorólogo</option>
               <option value="cientifico_datos">Científico de Datos</option>
             </select>
+            {formData.role !== 'user' && (
+              <p className="mt-2 text-sm text-gray-600">
+                Este perfil necesita aprobación. Mientras se revisa, tu cuenta funciona como la de un usuario.
+              </p>
+            )}
           </div>
 
           {/* Campos adicionales según el rol */}
