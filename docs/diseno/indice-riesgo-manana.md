@@ -1,6 +1,6 @@
 # Diseño: índice de riesgo de granizo para mañana
 
-Propuesta del 30/12/2026. Etapas 1 a 3 implementadas (sin alertas automáticas; servicio, ruta y registro; tablero). El registro empezó con el índice del 31/12/2026. Falta la landing.
+Propuesta del 30/12/2026. Implementada: sin alertas automáticas; servicio, ruta y registro; tablero; landing y README. El registro empezó con el índice del 31/12/2026.
 
 ## Por qué
 

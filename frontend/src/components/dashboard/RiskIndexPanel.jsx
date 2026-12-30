@@ -1,14 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { getRiskIndex } from '../../api/riskIndex';
-
-// Frecuencias de la evaluación 2025-2026 (tools/niveles_indice.py). "Bajo" no va en verde: no es "sin riesgo".
-const LEVELS = {
-  bajo: { label: 'Bajo', color: '#64748b', badge: 'bg-slate-100 text-slate-800 border-slate-400', rain: 'hasta 0,1 mm', frequency: '1 de cada 80' },
-  medio: { label: 'Medio', color: '#d97706', badge: 'bg-amber-100 text-amber-900 border-amber-500', rain: 'más de 0,1 y hasta 1 mm', frequency: '1 de cada 11' },
-  alto: { label: 'Alto', color: '#b91c1c', badge: 'bg-red-100 text-red-900 border-red-600', rain: 'más de 1 mm', frequency: '1 de cada 5' },
-};
+import { LEVELS, MESSAGES, formatDate, formatRain, useRiskIndex } from '../../utils/riskIndex';
 
 // Puntos donde se evaluó el índice, los mismos que usa src/services/indice_riesgo.py
 const POINTS = {
@@ -17,13 +10,6 @@ const POINTS = {
   sur: [-34.58, -68.33],
   malargue: [-35.48, -69.58],
 };
-
-const formatDate = (iso) => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
-};
-
-const formatRain = (mm) => mm.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 
 const Message = ({ children }) => (
   <div className="p-4 rounded-md border border-gray-300 bg-gray-50 text-gray-700">{children}</div>
@@ -44,21 +30,7 @@ const ZoneCard = ({ zone }) => {
 };
 
 const RiskIndexPanel = () => {
-  const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  const load = useCallback(() => {
-    setData(null);
-    setFailed(false);
-    getRiskIndex().then(setData).catch((err) => {
-      console.error('Error al obtener el índice de riesgo:', err);
-      setFailed(true);
-    });
-  }, []);
-
-  useEffect(load, [load]);
-
-  const ready = data?.estado === 'ok';
+  const { data, status, reload } = useRiskIndex();
 
   return (
     <section className="bg-white p-4 sm:p-6 rounded-lg shadow-md" aria-labelledby="indice-titulo">
@@ -71,24 +43,17 @@ const RiskIndexPanel = () => {
       <p className="mt-1 mb-4 text-gray-600">Nivel relativo para la época, de noviembre a marzo. No es una probabilidad ni una alerta.</p>
 
       <div aria-live="polite">
-        {!data && !failed && <Message>Buscando el pronóstico… Si el servidor estaba inactivo, puede tardar un par de minutos.</Message>}
-        {failed && (
+        {status !== 'ok' && (
           <Message>
-            <p>No se pudo consultar el índice.</p>
-            <button onClick={load} className="mt-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md">Reintentar</button>
+            <p>{MESSAGES[status]}</p>
+            {status === 'error' && (
+              <button onClick={reload} className="mt-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-md">Reintentar</button>
+            )}
           </Message>
-        )}
-        {data?.estado === 'sin_dato' && (
-          <Message>
-            Todavía no hay un pronóstico disponible para ese día, así que no mostramos un nivel. Suele publicarse después de la 1:05 h.
-          </Message>
-        )}
-        {data?.estado === 'fuera_de_temporada' && (
-          <Message>Fuera de la temporada evaluada. El índice solo se calcula de noviembre a marzo.</Message>
         )}
       </div>
 
-      {ready && (
+      {status === 'ok' && (
         <>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <ul className="space-y-3">

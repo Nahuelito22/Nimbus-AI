@@ -6,7 +6,7 @@ const STACK = 'Python · TensorFlow/Keras · scikit-learn · xarray · Flask · 
 
 function AuthorSection() {
   return (
-    <Section id="autor" number="07" kicker="Autor" title="Nahuel Ghilardi">
+    <Section id="autor" number="08" kicker="Autor" title="Nahuel Ghilardi">
       <div className="grid md:grid-cols-12 gap-10">
         <div className="md:col-span-6 md:col-start-4">
           <p style={{ color: 'var(--ink-2)' }}>

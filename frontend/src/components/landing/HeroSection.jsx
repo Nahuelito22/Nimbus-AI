@@ -17,34 +17,34 @@ function HeroSection() {
             Granizo en Mendoza,<br />visto desde arriba.
           </h1>
           <p className="mt-6 text-lg max-w-xl" style={{ color: 'var(--night-muted)' }}>
-            Nimbus cruza datos meteorológicos de superficie con imágenes infrarrojas del satélite GOES
-            para estimar la probabilidad de granizo. Es un prototipo: acá mostramos qué hace, con qué
-            datos, y qué tan bien funciona de verdad.
+            Nimbus investiga si se puede anticipar el granizo con datos abiertos. Es un prototipo: acá mostramos
+            un índice experimental para mañana, con qué datos se hace y qué tan bien funciona de verdad.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/login"
+            <a href="#manana"
               className="px-5 py-3 rounded font-medium transition-colors"
               style={{ background: 'var(--night-ink)', color: 'var(--night)' }}>
-              Entrar a la plataforma
-            </Link>
+              Ver el riesgo para mañana
+            </a>
             <a href="#honestidad"
               className="px-5 py-3 rounded font-medium border transition-colors hover:bg-white/5"
               style={{ borderColor: 'var(--night-rule)', color: 'var(--night-ink)' }}>
               Qué tan bien funciona
             </a>
+            <Link to="/login" className="link px-2 py-3" style={{ color: 'var(--night-muted)' }}>Entrar a la plataforma</Link>
           </div>
         </div>
 
         <figure className="md:col-span-6 m-0">
           <img src={granizo.archivo} width="800" height="810"
-            alt="Imagen infrarroja de GOES-16 sobre Mendoza: grandes topes de tormenta muy fríos en el sur y el este de la provincia"
+            alt="Imagen infrarroja de GOES-16 sobre Mendoza: una gran tormenta de topes muy fríos al sur de la ciudad de Mendoza"
             className="w-full h-auto rounded-sm block" />
           <figcaption className="mt-4 text-sm" style={{ color: 'var(--night-muted)' }}>
             <span className="mono text-xs" style={{ color: 'var(--night-ink)' }}>
               GOES-16 · infrarrojo 10,3 µm · {granizo.fecha} {granizo.hora}
             </span>
             <br />
-            Ese día hubo granizo en San Rafael. Los topes de nube más fríos llegaron a{' '}
+            Ese día hubo granizo en Tunuyán y Luján de Cuyo. Los topes de nube más fríos llegaron a{' '}
             {String(granizo.btMin).replace('.', ',').replace('-', '−')} °C.
             <div className="mt-3"><BrightnessLegend tone="night" /></div>
           </figcaption>

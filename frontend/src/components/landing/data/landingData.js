@@ -1,18 +1,18 @@
 // Generado por tools/build_landing_assets.py — no editar a mano.
 const landingData = {
   "resumen": {
-    "filas": 37399,
+    "filas": 37388,
     "estaciones": 5,
-    "fechasGranizo": 86,
-    "filasGranizo": 95,
+    "fechasGranizo": 75,
+    "filasGranizo": 91,
     "desde": 2000,
     "hasta": 2024,
-    "pctTemporada": 77
+    "pctTemporada": 80
   },
   "porMes": [
     {
       "mes": "Ene",
-      "eventos": 13
+      "eventos": 10
     },
     {
       "mes": "Feb",
@@ -20,11 +20,11 @@ const landingData = {
     },
     {
       "mes": "Mar",
-      "eventos": 9
+      "eventos": 5
     },
     {
       "mes": "Abr",
-      "eventos": 4
+      "eventos": 3
     },
     {
       "mes": "May",
@@ -52,11 +52,11 @@ const landingData = {
     },
     {
       "mes": "Nov",
-      "eventos": 19
+      "eventos": 18
     },
     {
       "mes": "Dic",
-      "eventos": 17
+      "eventos": 15
     }
   ],
   "porAnio": [
@@ -70,7 +70,7 @@ const landingData = {
     },
     {
       "anio": 2002,
-      "eventos": 1
+      "eventos": 0
     },
     {
       "anio": 2003,
@@ -86,11 +86,11 @@ const landingData = {
     },
     {
       "anio": 2006,
-      "eventos": 1
+      "eventos": 0
     },
     {
       "anio": 2007,
-      "eventos": 1
+      "eventos": 0
     },
     {
       "anio": 2008,
@@ -130,15 +130,15 @@ const landingData = {
     },
     {
       "anio": 2017,
-      "eventos": 7
+      "eventos": 5
     },
     {
       "anio": 2018,
-      "eventos": 9
+      "eventos": 8
     },
     {
       "anio": 2019,
-      "eventos": 6
+      "eventos": 5
     },
     {
       "anio": 2020,
@@ -154,45 +154,45 @@ const landingData = {
     },
     {
       "anio": 2023,
-      "eventos": 4
+      "eventos": 3
     },
     {
       "anio": 2024,
-      "eventos": 11
+      "eventos": 8
     }
   ],
   "estaciones": [
     {
       "nombre": "Mendoza Aero",
-      "eventos": 37,
-      "dias": 9119,
+      "eventos": 32,
+      "dias": 9117,
       "x": 176.3,
       "y": 102.0
     },
     {
-      "nombre": "Malargüe",
-      "eventos": 21,
-      "dias": 8580,
-      "x": 100.2,
-      "y": 408.9
-    },
-    {
       "nombre": "San Rafael",
-      "eventos": 19,
-      "dias": 9112,
+      "eventos": 21,
+      "dias": 9105,
       "x": 219.1,
       "y": 304.7
     },
     {
+      "nombre": "Malargüe",
+      "eventos": 18,
+      "dias": 8579,
+      "x": 100.2,
+      "y": 408.9
+    },
+    {
       "nombre": "San Martín",
-      "eventos": 11,
-      "dias": 8750,
+      "eventos": 14,
+      "dias": 8749,
       "x": 204.9,
       "y": 131.0
     },
     {
       "nombre": "Mendoza Observatorio",
-      "eventos": 7,
+      "eventos": 6,
       "dias": 1838,
       "x": 167.8,
       "y": 110.1
@@ -279,10 +279,10 @@ const landingData = {
   },
   "goes": {
     "granizo": {
-      "archivo": "/landing/goes_2017-03-25.jpg",
-      "btMin": -71.7,
-      "fecha": "25/03/2017",
-      "hora": "20:00 UTC"
+      "archivo": "/landing/goes_2018-02-16.jpg",
+      "btMin": -69.2,
+      "fecha": "16/02/2018",
+      "hora": "21:00 UTC"
     },
     "sinGranizo": {
       "archivo": "/landing/goes_2017-09-09.jpg",
