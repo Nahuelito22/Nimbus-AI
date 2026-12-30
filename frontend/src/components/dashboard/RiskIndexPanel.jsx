@@ -33,7 +33,7 @@ const RiskIndexPanel = () => {
   const { data, status, reload } = useRiskIndex();
 
   return (
-    <section className="bg-white p-4 sm:p-6 rounded-lg shadow-md" aria-labelledby="indice-titulo">
+    <section className="bg-white text-gray-800 p-4 sm:p-6 rounded-lg shadow-md" aria-labelledby="indice-titulo">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="indice-titulo" className="text-xl font-bold text-gray-900">
           Riesgo de granizo{data ? ` para el ${formatDate(data.fecha_objetivo)}` : ' para mañana'}

@@ -34,7 +34,7 @@ const NewsSection = () => {
   );
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md">
+    <div className="bg-white text-gray-800 p-4 rounded-lg shadow-md">
       <h2 className="text-xl font-bold mb-4">Noticias Meteorológicas</h2>
       <div className="space-y-4">
         {loading && <p>Cargando noticias...</p>}

@@ -81,7 +81,7 @@ function WeatherDisplay({ coords }) { // Recibe coords en lugar de city
     }, [coords]); // El efecto se ejecuta cuando cambian las coordenadas
 
     if (loading) {
-        return <div className="text-center p-4 bg-white rounded-lg shadow-md">Cargando datos del clima...</div>;
+        return <div className="text-center p-4 bg-white text-gray-800 rounded-lg shadow-md">Cargando datos del clima...</div>;
     }
 
     if (error) {
@@ -95,7 +95,7 @@ function WeatherDisplay({ coords }) { // Recibe coords en lugar de city
     const WeatherIcon = weatherIconMap[weatherData.current.weather_code] || <FiCloud className="text-gray-500" />;
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md">
+        <div className="bg-white text-gray-800 p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">Condiciones Climáticas</h2>
             
             {/* Current Conditions */}
@@ -136,7 +136,7 @@ function WeatherDisplay({ coords }) { // Recibe coords en lugar de city
                  <h3 className="text-lg font-semibold mb-2 text-gray-700">Pronóstico Semanal</h3>
                  <div className="grid grid-cols-3 md:grid-cols-7 gap-2 text-center">
                     {weatherData.daily.map((day, index) => (
-                        <div key={index} className="p-2 bg-gray-100 rounded-lg">
+                        <div key={index} className="p-2 bg-gray-100 text-gray-800 rounded-lg">
                             <p className="font-semibold text-sm">{day.day}</p>
                             <div className="text-3xl my-1 mx-auto">{weatherIconMap[day.weather_code] || <FiCloud />}</div>
                             <p className="text-sm">{Math.round(day.max_temp)}° / {Math.round(day.min_temp)}°</p>

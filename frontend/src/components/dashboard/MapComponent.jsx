@@ -13,14 +13,14 @@ function MapEvents({ onMapClick }) {
 
 // --- Placeholder para el mapa mientras carga ---
 const MapPlaceholder = (
-  <div className="h-full w-full bg-gray-200 flex items-center justify-center">
+  <div className="h-full w-full bg-gray-200 text-gray-800 flex items-center justify-center">
     <p>Cargando mapa...</p>
   </div>
 );
 
 const MapComponent = ({ coords, isLoading, onMapClick, onPredict, showPredictButton = true }) => {
   return (
-    <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-md">
+    <div className="lg:col-span-2 bg-white text-gray-800 p-4 rounded-lg shadow-md">
       <h2 className="text-xl font-bold mb-4">Mapa de Mendoza</h2>
       <div id="map-container" className="h-96 rounded-lg z-0">
         <MapContainer

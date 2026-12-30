@@ -166,8 +166,8 @@ function AdminPage() {
     });
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
-            <h1 className="text-3xl font-bold mb-8 text-gray-800">Panel de Administración</h1>
+        <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+            <h1 className="text-3xl font-bold mb-8 text-gray-800 dark:text-gray-100">Panel de Administración</h1>
 
             {/* 2. Renderizar SiteStats y pasarle los usuarios */}
             <SiteStats users={users} />
@@ -182,7 +182,7 @@ function AdminPage() {
                             id="role-filter"
                             value={roleFilter}
                             onChange={(e) => setRoleFilter(e.target.value)}
-                            className="px-3 py-1 border rounded-md text-sm"
+                            className="px-3 py-1 border rounded-md text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
                         >
                             <option value="all">Todos</option>
                             <option value="user">Usuario</option>
@@ -240,7 +240,7 @@ function AdminPage() {
                 <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center">
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md">
                         <h3 className="text-lg font-bold mb-4">Cambiar Rol de {selectedUser?.name}</h3>
-                        <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} className="w-full px-3 py-2 border rounded-md mb-4">
+                        <select value={selectedRole} onChange={(e) => setSelectedRole(e.target.value)} className="w-full px-3 py-2 border rounded-md mb-4 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100">
                             <option value="user">Usuario</option>
                             <option value="admin">Administrador</option>
                             <option value="superadmin">Superadmin</option>

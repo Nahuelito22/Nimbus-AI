@@ -45,7 +45,7 @@ function DataTable({ data, isLoading, onRowClick, selectedRowId }) {
     <div>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-50 text-gray-800">
             <tr>
               {columns.map(col => (
                 <th key={col.accessor} scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -54,7 +54,7 @@ function DataTable({ data, isLoading, onRowClick, selectedRowId }) {
               ))}
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white text-gray-800 divide-y divide-gray-200">
             {paginatedData.map((row, rowIndex) => {
               const rowId = `${row.date}-${row.station_name}-${startIndex + rowIndex}`;
               const isSelected = rowId === selectedRowId;

@@ -47,7 +47,7 @@ function ModelSimulator({ selectedRow }) {
       </div>
       
       {/* Aquí se podrían poner inputs para modificar los valores */}
-      <div className="p-4 border rounded-md bg-gray-50">
+      <div className="p-4 border rounded-md bg-gray-50 text-gray-800">
         <p className="text-sm">Funcionalidad para modificar valores (en construcción).</p>
       </div>
 

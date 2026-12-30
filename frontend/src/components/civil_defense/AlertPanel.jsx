@@ -18,7 +18,7 @@ const AlertCard = ({ title, region, time, color }) => {
 
 const AlertPanel = ({ alerts }) => {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-inner">
+    <div className="bg-white text-gray-800 p-6 rounded-lg shadow-inner">
       <h2 className="text-2xl font-bold text-gray-800 mb-4">Alertas Manuales</h2>
       <div className="space-y-4">
         {alerts && alerts.length > 0 ? (
