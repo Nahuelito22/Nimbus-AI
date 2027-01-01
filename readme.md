@@ -239,3 +239,5 @@ Este proyecto está bajo la Licencia MIT.
 *   **Nahuel Ghilardi:** Data Science, Backend & Frontend Development
 
 Para reportar un problema o hacer una pregunta, por favor, abre un [issue en GitHub](https://github.com/Nahuelito22/Nimbus-AI/issues).
+
+1er Commit - 2027
